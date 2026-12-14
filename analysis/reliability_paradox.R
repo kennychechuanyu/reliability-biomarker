@@ -660,7 +660,9 @@ panel_traj <- ggplot() +
              size = 2) +
   scale_color_manual(values = sess_colors, name = NULL) +
   scale_x_continuous(breaks = 1:10) +
-  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, 25)) +
+  scale_y_continuous(breaks = seq(0, 100, 25)) +
+  # the responses are not clipped; coord_cartesian keeps the few above 100 instead of dropping them
+  coord_cartesian(ylim = c(0, 100)) +
   labs(x = "CS+ trial", y = "Response (0-100)", tag = "a") +
   theme_minimal(base_size = 10) +
   theme(
