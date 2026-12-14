@@ -26,8 +26,9 @@
 #   repro   R0 only; must equal results/noise_sensitivity_repro.rds to within 1e-10, else stop
 #   full    R1 to R5 (the same replication streams; stops if they differ from stage 1)
 #   p1p4    the ordering check on the four participants of Fig. 2
-#   figure  the summary table (r2_remedies_summary.csv), the rows of SI Table S2
-#           (r2_remedies_table_rows.tex) and a diagnostic figure (si_r2_remedies.pdf and .png)
+#   figure  the summary table (r2_remedies_summary.csv), a LaTeX table of the main comparisons
+#           (r2_remedies_table_rows.tex) and a diagnostic figure (si_r2_remedies.pdf and .png);
+#           SI Table S2 reports a selection of these values
 # Follow-up computations reported with these results: r2_remedies_followup.R.
 # Run from inside analysis/:  Rscript r2_remedies.R [test|testcheck|repro|full|p1p4|figure|all]
 # `all` skips stages whose cache exists. repro and full take about an hour on 9 cores.
@@ -629,8 +630,8 @@ stage_p1p4 <- function() {
   invisible(ordering)
 }
 
-# ==== stage 4: summary table, SI table rows (SI Table S2) and diagnostic figure ====
-# shown in the SI table: the responses as simulated, clipped (model fitted with the Gaussian
+# ==== stage 4: summary table, LaTeX table and diagnostic figure ====
+# shown in the LaTeX table: the responses as simulated, clipped (model fitted with the Gaussian
 # likelihood) and logit-transformed (c = 0.5); the two shared-sequence variants; associative
 # strength and the expected response without noise. The figure shows them in the four comparisons of
 # FIG_BLOCKS. The censored fit, the other logit constants and logit(theta / 100) are in the summary
@@ -678,7 +679,7 @@ shown_values <- function(s) {
   }))
 }
 
-# the LaTeX rows of SI Table S2, written to results/ and copied into the SI Appendix unchanged
+# the rows of the LaTeX table, written to results/
 write_table_rows <- function(v, file) {
   pops <- c(primary = "Learning rate only", secondary = "Response traits vary")
   blocks <- c(icc = "Test--retest reliability (ICC)",
@@ -805,7 +806,7 @@ population_header <- function(population) {
           plot.margin = margin(0, if (population == "primary") 12 else 4, 0, 2))
 }
 
-figure_s4 <- function(v) {
+diagnostic_figure <- function(v) {
   d <- FIG_BLOCKS %>%
     inner_join(v, by = c("key", "measure"), relationship = "many-to-many") %>%
     mutate(measure = factor(MEASURE_LABELS[measure], levels = rev(MEASURE_LABELS)),
@@ -831,12 +832,12 @@ stage_figure <- function() {
   write_csv(s, f_summary)
   v <- shown_values(s)
   write_table_rows(v, file.path(res_dir, "r2_remedies_table_rows.tex"))
-  fig <- figure_s4(v)
+  fig <- diagnostic_figure(v)
   ggsave(file.path(fig_dir, "si_r2_remedies.pdf"), fig, width = 505.7 / 72, height = 7.1,
          bg = "white", device = cairo_pdf, units = "in")
   ggsave(file.path(fig_dir, "si_r2_remedies.png"), fig, width = 505.7 / 72, height = 7.1,
          bg = "white", dpi = 300, units = "in")
-  message("summary table, SI table rows and SI figure saved")
+  message("summary table, LaTeX table and diagnostic figure saved")
 }
 
 # ==== smoke tests ====

@@ -1260,7 +1260,7 @@ stage_figure <- function() {
          device = cairo_pdf, units = "in")
   ggsave(file.path(fig_dir, "si_model_comparison.png"), fig, width = 7, height = 7.5, bg = "white",
          dpi = 300, units = "in")
-  message("summary table and SI figure saved")
+  message("summary table and diagnostic figure saved")
 }
 
 # ==== smoke tests ====
