@@ -1,10 +1,10 @@
-# Reliability can be a misleading indicator of the utility of behavioral biomarkers in precision psychiatry
+# Reliability can be a misleading indicator of behavioral biomarker value in precision psychiatry
 
 Simulation and analysis code, cached outputs, figures, the interactive app, and the two
 empirical datasets for the paper:
 
 > Yu, K., Robinson, M. M., Vanpaemel, W., Tuerlinckx, F., & Zaman, J.
-> *Reliability can be a misleading indicator of the utility of behavioral biomarkers in precision psychiatry.*
+> *Reliability can be a misleading indicator of behavioral biomarker value in precision psychiatry.*
 
 DOI: 10.5281/zenodo.19221125
 
