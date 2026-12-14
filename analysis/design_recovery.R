@@ -562,7 +562,7 @@ set.seed(42)
 
 fig_dir <- file.path(dirname(getwd()), "figures")
 
-# Figure-local copies (compressed bodies; differ from the simulation helpers above).
+# Helpers for the figure, separate from (and not identical to) the simulation helpers above.
 simulate_conditioning_session_fig <- function(design, alpha, w0, w1, A, K, sigma_y) {
   n_trials <- nrow(design); v_plus <- 0; v_minus <- 0; responses <- numeric(n_trials)
   for (t in seq_len(n_trials)) {

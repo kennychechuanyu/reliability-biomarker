@@ -33,14 +33,14 @@ Table S1 uses `sigma=5` for both populations and `sigma=0` for the `primary` pop
 
 (Figure 1, the framework schematic, is the TikZ file `figures/fig1_framework_src.tex`, not produced by these scripts.)
 
-- `non_invertibility.R` - Fig 2, the four-participant non-invertibility witness (self-contained, seeded).
-- `reliability_paradox.R` - the rate-only reliability bootstrap; writes the Fig 3a-c panel caches.
-- `decomposition.R` - slope and eight-summary variance decompositions; writes the Fig 3d / Fig 4 caches. (Slowest script: the ICC bootstraps take roughly an hour.)
+- `non_invertibility.R` - Fig 2, four participants whose summaries nearly coincide while their learning rates differ (self-contained, seeded).
+- `reliability_paradox.R` - the test-retest simulation in which only learning rates differ; writes the Fig 3a-c panel caches.
+- `decomposition.R` - slope and eight-summary variance decompositions; writes the Fig 3d / Fig 4 caches. (Slowest script: the ICC simulations take roughly an hour.)
 - `assemble_paradox_figures.R` - assembles Fig 3 and Fig 4 from the caches above.
 - `misspecification.R` - cross-model (Rescorla-Wagner vs Pearce-Hall) recovery; writes Fig 5.
 - `carryover_generalization.R` - carry-over and generalization reliability gradient (Fig 6).
 - `design_recovery.R` - design factorial recovery map (Fig 7).
-- `empirical.R` - the Fig 8 pipeline in one file: compression-index helpers, acquisition/IGT data prep, and the two-scatter figure (coupling + a permutation-floor significance test).
+- `empirical.R` - Fig 8: prepares the fear-conditioning and IGT data, relates summary distance to trajectory similarity (with a bootstrap CI and a permutation test) and draws the two scatter plots.
 - `supplementary_analyses.R` - drift robustness (Supp 1) and empirical-Bayes vs MLE (Supp 2).
 - `noise_sensitivity.R` - observation-noise sensitivity (Table S1): a reproduction check at the paper's noise level against the Fig 3 and Fig 4 caches, the sweep over six noise levels, a starting-value check, the figure and the table values (`noise_sensitivity_summary.csv`). Stages: `Rscript noise_sensitivity.R [repro|full|starts|figure|all]`; `all` skips stages whose cache exists. The sweep takes about an hour on 9 cores.
 - `noise_sensitivity_diagnostics.R` - optimizer and out-of-range diagnostics for the full noise sweep (refits the sweep's data; about 45 minutes; skipped when `noise_sensitivity_diagnostics.rds` exists).

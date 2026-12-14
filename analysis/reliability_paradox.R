@@ -245,7 +245,8 @@ recover_alpha_free_session <- function(responses, design, A, K, sigma_y) {
   best$par[1]
 }
 
-# Monte Carlo reliability. "bootstrap" names are historical; each iteration draws fresh participants + sessions.
+# Monte Carlo reliability. Despite "bootstrap" in the names, nothing is resampled: each iteration
+# draws new participants and sessions.
 run_pure_simulation_bootstrap <- function(n_participants = 200,
                                           n_bootstrap = 200,
                                           n_trials = 20,

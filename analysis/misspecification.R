@@ -1,4 +1,4 @@
-# Cross-model misspecification: 2x2 recovery simulation + main/supp figures.
+# Cross-model misspecification: 2x2 recovery simulation and Fig 5.
 
 if (!require("pacman")) install.packages("pacman")
 pacman::p_load(tidyverse, patchwork)

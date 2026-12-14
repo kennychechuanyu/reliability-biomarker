@@ -3,8 +3,8 @@
 ## fear-acquisition (a) and Iowa Gambling Task (b) datasets. Helper functions,
 ## data prep, and the two-panel figure in one file.
 
-## Compression-index primitives + significance references (participant-level
-## bootstrap CI and a permutation floor).
+## Helper functions for the compression index, its participant-level bootstrap CI and a
+## permutation floor.
 ## Pair order is the column-major lower triangle throughout.
 
 ## Pairwise trajectory similarity (Pearson), lower triangle.
@@ -123,8 +123,8 @@ if (!file.exists(igt_cache)) {
     }
   }
 
-  ## single reported statistic: 4 summaries, run_prop trajectory, full pairs,
-  ## via the shared helper so cache/figure/nulls can't drift apart
+  ## the reported statistic (4 summaries, run_prop trajectory, all pairs), computed with the
+  ## same helper functions as the figure and the permutation floor
   tsim_run <- traj_sim_vec(run_prop)
   overall_r_trial <- compute_coupling(summ_mat, tsim_run)
   cat(sprintf("IGT overall_r_trial (4 summaries, run_prop, full pairs) = %.4f\n",
@@ -191,7 +191,7 @@ sdist_acq <- summ_dist_vec(summ_mat)
 r_acq <- cor(sdist_acq, tsim_acq, use = "complete.obs")
 pair_acq <- data.frame(summ_dist = sdist_acq, traj_cor = tsim_acq)
 
-## bootstrap CI + model-free references
+## bootstrap CI and permutation floor
 boot_acq <- bootstrap_coupling(summ_mat, traj_mat_acq, N_BOOT, 2026)
 ci_acq   <- quantile(boot_acq, c(0.025, 0.975))
 perm_acq <- permutation_floor(summ_mat, traj_mat_acq, N_PERM, 7081)

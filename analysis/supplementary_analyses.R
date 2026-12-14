@@ -135,7 +135,7 @@ draw_drifted_alpha <- function(alpha1, sigma_drift) {
   }
 }
 
-# name keeps "bootstrap" for historical reasons; each iteration draws fresh participants
+# despite its name, nothing is resampled: each iteration draws new participants
 run_drift_bootstrap <- function(n_participants = 200,
                                 n_iterations = 50,
                                 drift_levels = c(0, 0.05, 0.10, 0.15, 0.20),
