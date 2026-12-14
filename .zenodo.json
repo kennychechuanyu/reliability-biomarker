@@ -1,9 +1,9 @@
 {
-  "title": "Code, data, and interactive app for: Behavioral biomarker reliability checks can mislead mechanistic inference in precision psychiatry",
+  "title": "Code, data, and interactive app for: Reliability can be a misleading indicator of the utility of behavioral biomarkers in precision psychiatry",
   "description": "R simulation and analysis code, cached outputs, figures, the two empirical datasets, and the interactive Shiny app accompanying the paper by Yu, Robinson, Vanpaemel, Tuerlinckx, and Zaman. See README.md for contents and reproduction instructions.",
   "upload_type": "software",
   "license": "cc-by-4.0",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "creators": [
     {"name": "Yu, Kenny"},
     {"name": "Robinson, Maria M."},
