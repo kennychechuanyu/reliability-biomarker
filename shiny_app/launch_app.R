@@ -1,6 +1,6 @@
-# Launch Behavior-Mechanism Gap Demo
+# Installs any missing packages and starts the app.
 
-required <- c("shiny", "bslib", "tidyverse")
+required <- c("shiny", "bslib", "tidyverse", "shinyjs")
 missing <- required[!sapply(required, requireNamespace, quietly = TRUE)]
 
 if (length(missing) > 0) {

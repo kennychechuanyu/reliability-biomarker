@@ -1,52 +1,58 @@
-# Behavioral biomarker reliability can mislead mechanistic inference in precision psychiatry
+# Behavioral biomarker reliability checks can mislead mechanistic inference in precision psychiatry
 
 Simulation and analysis code, cached outputs, figures, the interactive app, and the two
 empirical datasets for the paper:
 
 > Yu, K., Robinson, M. M., Vanpaemel, W., Tuerlinckx, F., & Zaman, J.
-> *Behavioral biomarker reliability can mislead mechanistic inference in precision psychiatry.*
+> *Behavioral biomarker reliability checks can mislead mechanistic inference in precision psychiatry.*
 
 DOI: 10.5281/zenodo.19221125
 
 ## What this is
 
-The paper shows, through fear-conditioning simulations, that the test–retest reliability
-of behavioral summary measures can mislead mechanistic inference - a summary can look
-unreliable while the underlying learning is stable, or reliable while it tracks a stable
-response trait rather than learning - and that computational-model parameters help only
-when the model is adequate and the task design makes the target recoverable. Two existing
-trial-level datasets show the same information-loss signature in real behavior.
+The paper uses simulations of a fear-conditioning task to examine what test-retest
+reliability can and cannot tell us about the mechanisms behind behavioral measures. Common
+summaries can be unreliable even when learning rates are stable, and highly reliable when
+they mainly capture stable features of responding rather than learning.
+Computational-model parameters can track the individual differences that summaries miss,
+provided the model captures the relevant processes and the task design makes the target
+recoverable. In two existing trial-level datasets, participants with nearly identical
+summaries could have markedly different response trajectories, so the summaries discard
+trial-by-trial variation that is present in real behavior.
 
 ## Contents
 
 ```
-analysis/   9 R scripts (one per figure/analysis) + README.md documenting each
+analysis/   14 R scripts and a README that maps each figure and table to its script
 results/    cached simulation outputs; a re-run skips any simulation whose cache exists
-figures/    the manuscript figures (Fig 1–8, Supp Fig 1–2) + the Fig 1 TikZ source
+figures/    the main-text figures (Fig. 1 to 8), SI Figs. S1 and S2, diagnostic plots of the
+            additional simulations, and the TikZ source of Fig. 1
 data/       the two empirical datasets used by the analyses (see below)
-shiny_app/  the interactive fear-learning-paradox app (Shiny), as linked from the paper
+shiny_app/  the interactive app linked from the paper (Shiny)
 ```
 
-`analysis/README.md` maps every figure to the script and cache that produce it and gives
-the run order.
+`analysis/README.md` gives the script and cache behind every figure and table, the run
+order and the run times of the long simulations.
 
 ## Reproducing the results
 
-Requires **R ≥ 4.3** with: `tidyverse`, `patchwork`, `future`, `future.apply`, `progressr`,
-`lme4`, `lmerTest`, `scales`, `psych`, `viridis` (loaded via `pacman`).
+Requires R 4.3 or later with the packages `tidyverse`, `patchwork`, `future`,
+`future.apply`, `progressr`, `scales`, `psych`, `lme4`, `viridis` and `pacman` (`psych::ICC`
+calls `lme4` in `decomposition.R`).
 
 Run each script from **inside `analysis/`** (the scripts use relative paths `../results`,
 `../figures`, `../data`):
 
 ```
 cd analysis
-Rscript reliability_paradox.R      # etc. - see analysis/README.md for the full order
+Rscript reliability_paradox.R      # then the other scripts, in the order of analysis/README.md
 ```
 
-Every simulation sets a seed and is cache-guarded: with the shipped `results/` caches in
-place, the figure scripts rebuild the figures in seconds; delete a cache to regenerate it
-from scratch. The `reliability_paradox` and `decomposition` simulations are the slow ones
-(bootstrap / repeated ICC fits).
+The simulations are cache-guarded: with the shipped `results/` caches in place, the figure
+scripts rebuild the figures in seconds; delete a cache to regenerate it. They set a seed,
+except the Monte Carlo simulation behind Fig. 3b,c in `reliability_paradox.R`, which
+reproduces its cached results only up to Monte Carlo error. The longest simulations take
+one to four hours on nine cores.
 
 ## Interactive app
 
@@ -59,20 +65,22 @@ Run it locally from inside `shiny_app/` (needs `shiny`, `bslib`, `tidyverse`, `s
 Rscript -e 'shiny::runApp()'
 ```
 
+`Rscript launch_app.R` does the same after installing any of these packages that is missing.
+
 ## Data
 
 The empirical section uses two datasets, included here as used by the analysis:
 
-- **Fear conditioning** - `data/yu2024_npj/Data/data_exclude.rds`: trial-level
+- **Fear conditioning**, `data/yu2024_npj/Data/data_exclude.rds`: trial-level
   US-expectancy ratings from Yu et al. (2024). Only the acquisition CS+ data are used
   (Fig 8a). The full dataset and materials are published separately by the original authors.
-- **Iowa Gambling Task** - `data/steingroever2015/IGTdataSteingroever2014/`: the many-labs
+- **Iowa Gambling Task**, `data/steingroever2015/IGTdataSteingroever2014/`: the many-labs
   IGT dataset from Steingroever et al. (2015), *Journal of Open Psychology Data*. The
   100-trial subset is used (Fig 8b). Please cite the original dataset and honor its license
   when reusing it.
 
 All simulation results use synthetic data generated by the code; no real data are needed
-to reproduce Figures 1–7 or the supplementary figures.
+to reproduce Figures 1 to 7 or the supplementary figures.
 
 ## License
 

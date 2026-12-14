@@ -5,13 +5,9 @@ library(shinyjs)
 
 source("functions/rw_core.R")
 
-nature_colors <- c("#E64B35", "#4DBBD5", "#00A087", "#3C5488", "#F39B7F", "#8491B4")
+# ==== user interface ====
 
-# ==============================================================================
-# UI COMPONENTS
-# ==============================================================================
-
-# Author footer component (reusable across all pages)
+# author footer, shown on every page
 author_footer <- function() {
   div(
     style = "margin-top: 60px; padding-top: 30px; border-top: 2px solid #E0E0E0; text-align: center; color: #757575;",
@@ -32,9 +28,7 @@ ui <- page_navbar(
   id = "main_nav",
   header = shinyjs::useShinyjs(),
 
-  # ============================================================================
-  # MAIN PAGE: THE PARADOX
-  # ============================================================================
+  # ==== main page: the paradox ====
   nav_panel(
     title = "The Paradox",
     icon = icon("home"),
@@ -43,7 +37,6 @@ ui <- page_navbar(
     div(style = "max-width: 1200px; margin: auto; padding: 40px;",
       h1("The Reliability Paradox", style = "text-align: center; color: #2C3E50; margin-bottom: 20px;"),
 
-      # Author info on main page
       div(style = "text-align: center; margin-bottom: 30px;",
         div(style = "display: inline-block; padding: 20px; background: #F5F5F5; border-radius: 10px;",
           p(style = "margin: 5px 0; font-size: 1.05rem; color: #424242;",
@@ -59,10 +52,10 @@ ui <- page_navbar(
       div(style = "background: #fff3cd; padding: 25px; border-radius: 10px; margin-bottom: 40px; border-left: 5px solid #ffc107;",
         h3("The Puzzle", style = "color: #856404; margin-top: 0;"),
         p(style = "font-size: 1.1em; line-height: 1.7; color: #2C3E50;",
-          "A fundamental puzzle emerges in psychological research: ",
-          strong("individual behavior shows poor test-retest reliability"),
+          "In psychological research, ",
+          strong("individual behavior shows low test-retest reliability", .noWS = "after"),
           ", yet ",
-          strong("group-level patterns replicate robustly"),
+          strong("group-level patterns replicate robustly", .noWS = "after"),
           ". This paradox appears across many domains, including fear learning research."
         ),
         p(style = "font-size: 1.1em; line-height: 1.7; color: #2C3E50; margin-bottom: 0;",
@@ -70,10 +63,10 @@ ui <- page_navbar(
           " Fear conditioning research seeks reliable markers to guide clinical translation for anxiety treatment, ",
           "but behavior emerges from interactions between ", strong("latent psychological processes"),
           " (like learning mechanisms) and ", strong("experimental context"),
-          " (like shock sequences). But first: ",
-          actionLink("goto_measuring", "what are behavioral vs cognitive markers?",
+          " (like shock sequences). The next page explains what ",
+          actionLink("goto_measuring", "behavioral and cognitive markers",
                     style = "color: #1976D2; text-decoration: underline; font-weight: bold;"),
-          " I then illustrate three sources that explain this paradox..."
+          " are, and the pages after it illustrate three sources of this paradox."
         )
       ),
 
@@ -95,13 +88,13 @@ ui <- page_navbar(
 
         column(9,
           h3("Individual Patterns: Inconsistent", style = "color: #2C3E50; text-align: center; margin-bottom: 20px;"),
-          p("Each person tested twice. Different shock patterns each session. Lines cross everywhere - individuals are unreliable.",
+          p("Each person is tested twice, with a different shock pattern in each session. The lines cross everywhere, so individual scores are unreliable.",
             style = "text-align: center; color: #666; margin-bottom: 20px;"),
           plotOutput("plot_home_individual", height = "350px"),
 
           div(style = "margin-top: 40px;"),
-          h3("Group Average: Perfectly Stable", style = "color: #2C3E50; text-align: center; margin-bottom: 20px;"),
-          p("Despite individual chaos, the group average replicates almost identically across sessions.",
+          h3("Group Average: Stable", style = "color: #2C3E50; text-align: center; margin-bottom: 20px;"),
+          p("The group average, by contrast, is almost identical across sessions.",
             style = "text-align: center; color: #666; margin-bottom: 20px;"),
           plotOutput("plot_home_group", height = "350px")
         )
@@ -114,7 +107,7 @@ ui <- page_navbar(
             div(style = "background: white; padding: 20px; border-radius: 8px; margin: 10px; min-height: 220px; border-top: 4px solid #00A087;",
               h4("Source 1", style = "color: #00A087;"),
               h5("Context-Dependent Behavior"),
-              p(style = "font-size: 0.95em;", "Behavioral responses depend on both mechanism AND context. Same mechanism can produce different behaviors; different mechanisms can produce same behaviors."),
+              p(style = "font-size: 0.95em;", "Behavioral responses depend on both mechanism and context. The same mechanism can produce different behaviors, and different mechanisms can produce the same behavior."),
               actionButton("goto_source1", "Explore", class = "btn-success", style = "width: 100%; margin-top: 10px;")
             )
           ),
@@ -137,14 +130,11 @@ ui <- page_navbar(
         )
       ),
 
-      # Footer
       author_footer()
     )
   ),
 
-  # ============================================================================
-  # MEASURING LEARNING: BEHAVIORAL VS COGNITIVE MARKERS
-  # ============================================================================
+  # ==== measuring learning: behavioral and cognitive markers ====
   nav_panel(
     title = "Measuring Learning",
     icon = icon("ruler"),
@@ -155,7 +145,7 @@ ui <- page_navbar(
 
       div(style = "background: #e8f5e9; padding: 25px; border-radius: 10px; margin-bottom: 40px; border-left: 5px solid #00A087;",
         p(style = "font-size: 1.1em; line-height: 1.7; color: #2C3E50; margin-bottom: 10px;",
-          "To develop ", strong("personalized treatments for anxiety disorders"),
+          "To develop ", strong("personalized treatments for anxiety disorders", .noWS = "after"),
           ", we need reliable markers to guide interventions. ",
           "When we observe someone learning, we can extract two types of markers:"
         )
@@ -218,7 +208,7 @@ ui <- page_navbar(
             ),
 
             div(style = "background: white; padding: 15px; border-radius: 5px; margin-top: 20px;",
-              h5("Assumption:", style = "color: #856404; margin-top: 0;"),
+              h5("Assumption", style = "color: #856404; margin-top: 0;"),
               p(style = "font-size: 0.95em; color: #666; margin: 0;",
                 "These statistics ", strong("directly reflect"), " the learning process. ",
                 "We can compare individuals using these descriptive measures."
@@ -227,7 +217,7 @@ ui <- page_navbar(
 
             div(style = "background: #f8d7da; padding: 12px; border-radius: 5px; margin-top: 15px; border-left: 3px solid #dc3545;",
               p(style = "font-size: 0.9em; color: #721c24; margin: 0;",
-                strong("Problem: "), "Context-dependent! Same mechanism can produce different slopes/differences in different conditions."
+                "These statistics depend on context. The same mechanism can produce different slopes and differences in different conditions."
               )
             )
           )
@@ -252,7 +242,7 @@ ui <- page_navbar(
             ),
 
             div(style = "background: white; padding: 15px; border-radius: 5px; margin-top: 20px;",
-              h5("Assumption:", style = "color: #1976D2; margin-top: 0;"),
+              h5("Assumption", style = "color: #1976D2; margin-top: 0;"),
               p(style = "font-size: 0.95em; color: #666; margin: 0;",
                 "Behavior is ", strong("generated by"), " a latent computational process. ",
                 "Parameters reveal the ", em("mechanism"), " underlying behavior."
@@ -261,7 +251,7 @@ ui <- page_navbar(
 
             div(style = "background: #f8d7da; padding: 12px; border-radius: 5px; margin-top: 15px; border-left: 3px solid #dc3545;",
               p(style = "font-size: 0.9em; color: #721c24; margin: 0;",
-                strong("Problem: "), "Model-dependent! Wrong model = wrong parameters. Plus: multiple processes can generate behavior."
+                "The parameters depend on the model. A wrong model gives wrong parameters, and several processes can generate the same behavior."
               )
             )
           )
@@ -269,34 +259,31 @@ ui <- page_navbar(
       ),
 
       div(style = "background: #fff3cd; padding: 25px; border-radius: 10px; margin-top: 40px; border-left: 5px solid #ffc107;",
-        h3("The Key Question", style = "color: #856404; margin-top: 0;"),
+        h3("The Question", style = "color: #856404; margin-top: 0;"),
         p(style = "font-size: 1.1em; line-height: 1.7; color: #2C3E50;",
           "Both approaches have ", strong("implicit assumptions"), " about what they're measuring. ",
           "Behavioral markers assume behavior directly reflects learning. ",
           "Cognitive markers assume a specific computational model. ",
-          "But what if these assumptions are wrong?"
+          "Either assumption can be wrong."
         ),
         p(style = "font-size: 1.1em; line-height: 1.7; color: #2C3E50; margin-bottom: 0;",
           strong("For personalized medicine in anxiety disorders, we need reliable markers."),
-          " We explore three sources of unreliability..."
+          " The next pages illustrate three sources of unreliability."
         )
       ),
 
       div(style = "text-align: center; margin-top: 40px;",
         actionButton("goto_source1_from_measuring", "Explore Source 1",
                     class = "btn-success btn-lg", style = "margin: 10px;"),
-        actionButton("goto_home_from_measuring", "Back to Paradox",
+        actionButton("goto_home_from_measuring", "Back to the Paradox",
                     class = "btn-secondary btn-lg", style = "margin: 10px;")
       ),
 
-      # Footer
       author_footer()
     )
   ),
 
-  # ============================================================================
-  # SOURCE 1: CONTEXT-DEPENDENT BEHAVIOR
-  # ============================================================================
+  # ==== source 1: context-dependent behavior ====
   nav_panel(
     title = "Source 1: Context Sensitivity",
     icon = icon("exchange-alt"),
@@ -311,7 +298,7 @@ ui <- page_navbar(
           "The same mechanism produces different behaviors in different contexts, and different mechanisms can produce similar behaviors when contexts compensate."
         ),
         p(style = "font-size: 1.1em; line-height: 1.7; color: #2C3E50; margin-bottom: 0;",
-          "Simple behavioral markers (mean response, difference scores) are fundamentally ambiguous. ",
+          "Simple behavioral markers (mean response, difference scores) are therefore ambiguous. ",
           "We cannot directly infer mechanisms from behavior alone."
         )
       ),
@@ -344,9 +331,9 @@ ui <- page_navbar(
           plotOutput("plot_s1a", height = "450px"),
           div(style = "background: #fff3cd; padding: 15px; border-radius: 5px; margin-top: 15px; border-left: 3px solid #ffc107;",
             p(style = "margin: 0; font-size: 1em; color: #856404;",
-              "The learning mechanism (α = ", textOutput("alpha_s1a_display", inline = TRUE),
-              ") never changed, yet the behavioral curves look completely different. ",
-              "Context matters! Behavior is not a pure readout of the mechanism.")
+              "The learning rate stayed at α = ", textOutput("alpha_s1a_display", inline = TRUE),
+              " in both conditions, yet the behavioral curves look very different. ",
+              "Behavior is not a pure readout of the mechanism, because it also depends on context.")
           )
         )
       ),
@@ -392,14 +379,11 @@ ui <- page_navbar(
         )
       ),
 
-      # Footer
       author_footer()
     )
   ),
 
-  # ============================================================================
-  # SOURCE 2: MULTIPLE LATENT PROCESSES
-  # ============================================================================
+  # ==== source 2: multiple latent processes ====
   nav_panel(
     title = "Source 2: Multiple Processes",
     icon = icon("project-diagram"),
@@ -410,19 +394,19 @@ ui <- page_navbar(
       div(style = "background: #e3f2fd; padding: 25px; border-radius: 10px; margin-bottom: 30px; border-left: 5px solid #4DBBD5;",
         h2("Source 2: Multiple Latent Processes", style = "color: #4DBBD5; margin-top: 0;"),
         p(style = "font-size: 1.1em; line-height: 1.7; color: #2C3E50;",
-          "Behavior is generated by ", strong("multiple latent processes"), ". ",
+          "Behavior is generated by ", strong("multiple latent processes", .noWS = "after"), ". ",
           "As an example, we demonstrate two processes: ",
           "(1) learning rate (α) during the session, and (2) memory retention between sessions."
         ),
         p(style = "font-size: 1.1em; line-height: 1.7; color: #2C3E50;",
           strong("Memory retention controls Session 2 starting point:"), br(),
-          "Memory = 0 -> S2 starts fresh (same as S1 Trial 1)", br(),
-          "Memory = 1 -> S2 starts where S1 ended (full carry-over)", br(),
-          "Memory = 0.5 -> S2 starts halfway between naive and S1 end"
+          "Memory = 0: Session 2 starts fresh, as on the first trial of Session 1", br(),
+          "Memory = 1: Session 2 starts where Session 1 ended (full carry-over)", br(),
+          "Memory = 0.5: Session 2 starts halfway between the two"
         ),
         p(style = "font-size: 1.1em; line-height: 1.7; color: #2C3E50; margin-bottom: 0;",
-          "Different (α, memory) combinations can produce ", strong("similar behavioral patterns"), ". ",
-          "Example: high α + low memory ≈ low α + high memory. This makes it impossible to infer individual parameters from behavior alone."
+          "Different (α, memory) combinations can produce ", strong("similar behavioral patterns", .noWS = "after"), ". ",
+          "For example, a high α with low memory can look like a low α with high memory. This makes it difficult to infer individual parameters from behavior alone."
         )
       ),
 
@@ -474,14 +458,11 @@ ui <- page_navbar(
         )
       ),
 
-      # Footer
       author_footer()
     )
   ),
 
-  # ============================================================================
-  # SOURCE 3: MODEL MISSPECIFICATION
-  # ============================================================================
+  # ==== source 3: model misspecification ====
   nav_panel(
     title = "Source 3: Model Misspecification",
     icon = icon("exclamation-triangle"),
@@ -494,11 +475,11 @@ ui <- page_navbar(
         p(style = "font-size: 1.1em; line-height: 1.7; color: #2C3E50;",
           "Even if we measure behavior perfectly, we can get invalid cognitive markers ",
           "if we assume the wrong learning mechanism. Different computational models (RW vs Pearce-Hall) ",
-          "represent fundamentally different learning processes."
+          "represent different learning processes."
         ),
         p(style = "font-size: 1.1em; line-height: 1.7; color: #2C3E50;",
-          strong("RW Model: "), "Fixed learning rate (α) - you always learn the same amount from prediction errors.", br(),
-          strong("Pearce-Hall Model: "), "Dynamic attention - learning rate increases after surprising events and decreases when outcomes become predictable."
+          strong("RW Model: "), "Fixed learning rate (α): the same share of every prediction error is learned.", br(),
+          strong("Pearce-Hall Model: "), "Dynamic attention: the learning rate increases after surprising events and decreases when outcomes become predictable."
         ),
         p(style = "font-size: 1.1em; line-height: 1.7; color: #2C3E50; margin-bottom: 0;",
           "Two people with the ", strong("same initial α"), " and experiencing the ",
@@ -534,7 +515,7 @@ ui <- page_navbar(
             hr(),
             div(style = "background: #fff3cd; padding: 12px; border-radius: 5px; border-left: 3px solid #ffc107;",
               p(style = "font-size: 0.9em; margin: 0; color: #856404;",
-                "If you assume RW (fixed learning) but the person uses PH (attention-weighted learning), you get the wrong cognitive marker. Lower reinforcement rates (40-60%) create more uncertainty, keeping PH attention high while RW learns intermediate values - showing that wrong model = wrong assumptions about the underlying process.")
+                "If you assume RW (fixed learning) but the person uses PH (attention-weighted learning), you get the wrong cognitive marker. Lower reinforcement rates (40-60%) create more uncertainty, keeping PH attention high while RW learns intermediate values. A wrong model therefore means wrong assumptions about the underlying process.")
             )
           )
         ),
@@ -553,32 +534,28 @@ ui <- page_navbar(
 
           div(style = "background: #ffebee; padding: 15px; border-radius: 5px; margin-top: 20px; border-left: 3px solid #E64B35;",
             p(style = "margin: 0; font-size: 1em; color: #c62828;",
-              "Same α, same shocks, but different learning curves! ",
+              "The learning rate and the shocks are the same, but the learning curves differ. ",
               "If we fit a simple RW model to a PH learner's data, the recovered α parameter won't reflect their true learning mechanism. ",
               "The cognitive marker becomes invalid.")
           )
         )
       ),
 
-      # Footer
       author_footer()
     )
   )
 )
 
-# ==============================================================================
-# SERVER
-# ==============================================================================
+# ==== server ====
 
 server <- function(input, output, session) {
 
   source1a_autorun <- reactiveVal(TRUE)
-  source1b_autorun <- reactiveVal(TRUE)
   source2_autorun <- reactiveVal(TRUE)
   source3_autorun <- reactiveVal(TRUE)
   home_autorun <- reactiveVal(TRUE)
 
-  # Navigation handlers
+  # navigation between pages
   observeEvent(input$goto_measuring, {
     updateNavbarPage(session, "main_nav", selected = "measuring")
   })
@@ -638,7 +615,7 @@ server <- function(input, output, session) {
     }
   })
 
-  # Auto-run on app start
+  # the home-page simulation runs once when the app starts
   observe({
     if (home_autorun()) {
       shinyjs::delay(500, click("simulate_home"))
@@ -646,9 +623,7 @@ server <- function(input, output, session) {
     }
   })
 
-  # ============================================================================
-  # MEASURING LEARNING: INTERACTIVE DEMO
-  # ============================================================================
+  # ==== measuring learning ====
 
   data_measuring <- reactive({
     req(input$simulate_measuring)
@@ -656,11 +631,10 @@ server <- function(input, output, session) {
     alpha <- input$alpha_measuring
     n_trials <- input$n_trials_measuring
 
-    # Generate random shock sequence (60% reinforcement)
+    # random shock sequence, 60% of the trials reinforced
     n_shocks <- round(n_trials * 0.6)
     shocks <- sort(sample(1:n_trials, n_shocks))
 
-    # Simulate learning
     d <- simulate_rw_session(alpha, n_trials, shocks, sigma = 3)
     d$icon <- ifelse(d$shock, "●", "○")
 
@@ -675,9 +649,8 @@ server <- function(input, output, session) {
       geom_line(linewidth = 1.5, color = "#1976D2", alpha = 0.8) +
       geom_point(size = 3, color = "#1976D2", alpha = 0.7) +
       geom_text(aes(label = icon), size = 6, vjust = -1.5, family = "sans") +
-      # Add first and last points highlighted
+      # first and last trial highlighted
       geom_point(data = d[c(1, nrow(d)), ], size = 5, color = "#E64B35") +
-      # Add mean line
       geom_hline(aes(yintercept = mean(response)),
                 linetype = "dashed", color = "#00A087", linewidth = 1) +
       annotate("text", x = max(d$trial) * 0.9, y = mean(d$response) + 5,
@@ -685,7 +658,7 @@ server <- function(input, output, session) {
       scale_y_continuous(limits = c(-5, 115), breaks = seq(0, 100, 25)) +
       labs(
         title = sprintf("One Person Learning (True α = %.1f)", input$alpha_measuring),
-        subtitle = "● = Shock trial   ○ = Safe trial",
+        subtitle = "● = shock trial   ○ = safe trial",
         x = "Trial",
         y = "Response"
       ) +
@@ -701,7 +674,6 @@ server <- function(input, output, session) {
     req(data_measuring())
     d <- data_measuring()
 
-    # Calculate behavioral markers
     markers <- calculate_behavioral_indices(d$response)
 
     tagList(
@@ -710,7 +682,7 @@ server <- function(input, output, session) {
       p(style = "margin: 8px 0;",
         strong("Learning slope: "), sprintf("%.2f", markers$slope)),
       p(style = "margin: 8px 0;",
-        strong("First-to-last: "), sprintf("%.1f", markers$first_last_diff)),
+        strong("First to last: "), sprintf("%.1f", markers$first_last_diff)),
       p(style = "margin: 8px 0;",
         strong("Final trial: "), sprintf("%.1f", markers$final_trial)),
       hr(),
@@ -723,7 +695,6 @@ server <- function(input, output, session) {
     req(data_measuring())
     d <- data_measuring()
 
-    # Recover learning rate using MLE
     shocks <- which(d$shock)
     recovered_alpha <- recover_alpha_mle(
       responses = d$response,
@@ -746,9 +717,7 @@ server <- function(input, output, session) {
     )
   })
 
-  # ============================================================================
-  # HOME PAGE: THE PARADOX
-  # ============================================================================
+  # ==== home page ====
 
   data_home <- reactive({
     req(input$simulate_home)
@@ -793,7 +762,7 @@ server <- function(input, output, session) {
     req(data_home())
     d <- data_home()
 
-    # Create matched pairs for visualization
+    # one row per person and trial, with the two sessions side by side
     d_wide <- d %>%
       select(person, session, trial, response) %>%
       pivot_wider(names_from = session, values_from = response, values_fn = list) %>%
@@ -839,7 +808,7 @@ server <- function(input, output, session) {
     req(data_home())
     d <- data_home()
 
-    # Individual-level reliability: correlate per-person mean responses across sessions
+    # individual level: per-person mean responses correlated across sessions
     person_means <- d %>%
       group_by(person, session) %>%
       summarize(mean_resp = mean(response, na.rm = TRUE), .groups = "drop") %>%
@@ -847,7 +816,7 @@ server <- function(input, output, session) {
 
     ind_cor <- cor(person_means$Session1, person_means$Session2, use = "complete.obs")
 
-    # Group-level reliability: correlate trial-averaged responses across sessions
+    # group level: trial averages correlated across sessions
     avg <- d %>%
       group_by(session, trial) %>%
       summarize(m = mean(response, na.rm = TRUE), .groups = "drop") %>%
@@ -856,24 +825,22 @@ server <- function(input, output, session) {
     grp_cor <- cor(avg$Session1, avg$Session2)
 
     tagList(
-      h5("The Paradox:", style = "font-weight: bold; color: #856404;"),
+      h5("The Paradox", style = "font-weight: bold; color: #856404;"),
       p(sprintf("Individual-level test-retest: r = %.2f", ind_cor),
         style = "font-size: 1em; margin: 8px 0; color: #E64B35; font-weight: bold;"),
-      p("-> Poor reliability (per-person mean response)", style = "font-size: 0.9em; margin: 3px 0 15px 15px; color: #666;"),
+      p("Low reliability (per-person mean response)", style = "font-size: 0.9em; margin: 3px 0 15px 15px; color: #666;"),
       p(sprintf("Group-level test-retest: r = %.2f", grp_cor),
         style = "font-size: 1em; margin: 8px 0; color: #00A087; font-weight: bold;"),
-      p("-> Excellent reliability (trial-averaged across participants)", style = "font-size: 0.9em; margin: 3px 0 0 15px; color: #666;")
+      p("High reliability (trial-averaged across participants)", style = "font-size: 0.9em; margin: 3px 0 0 15px; color: #666;")
     )
   })
 
-  # ============================================================================
-  # SOURCE 1A: SAME MECHANISM, DIFFERENT BEHAVIOR
-  # ============================================================================
+  # ==== source 1a: same mechanism, different behavior ====
 
   generate_shock_timing <- function(timing, n_trials, n_shocks = NULL) {
     if (timing == "partial") {
-      # 50% partial reinforcement - random shocks on half the trials
-      # This creates ongoing uncertainty - KEY for showing PH vs RW difference
+      # shocks on a random half of the trials, so the outcomes stay uncertain;
+      # this is where PH and RW differ
       n_shocks_partial <- round(n_trials * 0.5)
       sort(sample(1:n_trials, n_shocks_partial))
     } else if (timing == "early") {
@@ -917,7 +884,7 @@ server <- function(input, output, session) {
       geom_text(aes(label = icon), size = 7, family = "sans") +
       scale_color_manual(values = c("#4DBBD5", "#E64B35"), name = "") +
       labs(title = sprintf("Same Person, Same Learning Rate (α = %.2f)", input$alpha_s1a),
-           subtitle = "● = Shock trial   ○ = Safe trial",
+           subtitle = "● = shock trial   ○ = safe trial",
            x = "Trial", y = "Response") +
       theme_minimal(base_size = 15) +
       theme(legend.position = "top",
@@ -930,9 +897,7 @@ server <- function(input, output, session) {
     sprintf("%.2f", input$alpha_s1a)
   })
 
-  # ============================================================================
-  # SOURCE 1B: DIFFERENT MECHANISMS, SAME BEHAVIOR
-  # ============================================================================
+  # ==== source 1b: different mechanisms, same behavior ====
 
   data_s1b <- reactive({
     req(input$simulate_s1b)
@@ -970,7 +935,7 @@ server <- function(input, output, session) {
       scale_color_manual(values = c("#4DBBD5", "#E64B35"), name = "") +
       labs(title = sprintf("Very Different Learning Rates (α = %.2f vs %.2f)",
                           input$alpha_A_s1b, input$alpha_B_s1b),
-           subtitle = "● = Shock trial   ○ = Safe trial",
+           subtitle = "● = shock trial   ○ = safe trial",
            x = "Trial", y = "Response") +
       theme_minimal(base_size = 15) +
       theme(legend.position = "top",
@@ -984,7 +949,7 @@ server <- function(input, output, session) {
     d <- data_s1b()
 
     data.frame(
-      Measure = c("Mean", "Slope", "First-to-last", "Final"),
+      Measure = c("Mean", "Slope", "First to last", "Final"),
       `Person A` = c(
         sprintf("%.1f", d$stats_A$mean),
         sprintf("%.2f", d$stats_A$slope),
@@ -1007,9 +972,7 @@ server <- function(input, output, session) {
     )
   }, striped = TRUE, hover = TRUE, bordered = TRUE)
 
-  # ============================================================================
-  # SOURCE 2: MULTIPLE LATENT PROCESSES
-  # ============================================================================
+  # ==== source 2: multiple latent processes ====
 
   data_s2 <- reactive({
     req(input$simulate_s2)
@@ -1020,7 +983,6 @@ server <- function(input, output, session) {
     memory_fast <- input$memory_fast
     memory_slow <- input$memory_slow
 
-    # Simulate Fast Learner
     sim_fast <- simulate_two_sessions_carryover(
       alpha = alpha_fast,
       memory_retention = memory_fast,
@@ -1031,7 +993,6 @@ server <- function(input, output, session) {
     sim_fast$alpha <- alpha_fast
     sim_fast$memory <- memory_fast
 
-    # Simulate Slow Learner
     sim_slow <- simulate_two_sessions_carryover(
       alpha = alpha_slow,
       memory_retention = memory_slow,
@@ -1042,7 +1003,6 @@ server <- function(input, output, session) {
     sim_slow$alpha <- alpha_slow
     sim_slow$memory <- memory_slow
 
-    # Combine
     bind_rows(sim_fast, sim_slow)
   }) %>% bindEvent(input$simulate_s2)
 
@@ -1050,18 +1010,18 @@ server <- function(input, output, session) {
     req(data_s2())
     d <- data_s2()
 
-    # Calculate mean starting points for subtitle
+    # mean first response of each session, for the subtitle
     mean_s1_start <- mean(d$response[d$session == 1 & d$trial == 1])
     mean_s2_start <- mean(d$response[d$session == 2 & d$trial == 1])
 
-    # Create session labels and emoji icons
+    # session labels and trial markers
     d$session_label <- factor(
       paste("Session", d$session),
       levels = c("Session 1", "Session 2")
     )
     d$icon <- ifelse(d$shock, "●", "○")
 
-    # Get S2 Trial 1 values for equifinality annotation
+    # first responses in session 2; a dashed line marks them when they lie within 10 points
     s2_t1_data <- d %>% filter(session == 2, trial == 1)
     s2_diff <- abs(diff(s2_t1_data$response))
     show_equifinality <- s2_diff < 10
@@ -1070,17 +1030,16 @@ server <- function(input, output, session) {
       geom_line(linewidth = 1.5, alpha = 0.8) +
       geom_point(size = 3, alpha = 0.7) +
 
-      # Add emoji icons for shock/no-shock
+      # markers for shock and no-shock trials
       geom_text(aes(label = icon, y = response + 5),
                 size = 6, family = "sans", show.legend = FALSE) +
 
-      # Highlight Trial 1 with circles
+      # trial 1 circled
       geom_point(
         data = d %>% filter(trial == 1),
         size = 6, shape = 21, stroke = 2, fill = NA
       ) +
 
-      # Add equifinality annotation in Session 2 if applicable (just the line, no text)
       {if(show_equifinality) {
         annotate("segment",
                  x = 1, xend = 1,
@@ -1089,7 +1048,6 @@ server <- function(input, output, session) {
                  color = "#27AE60", linewidth = 1.5, linetype = "dashed")
       }} +
 
-      # Facet by session
       facet_wrap(~ session_label, ncol = 2, scales = "free_x") +
 
       scale_color_manual(
@@ -1129,16 +1087,14 @@ server <- function(input, output, session) {
     req(data_s2())
     d <- data_s2()
 
-    # Get observed responses
     d_fast <- d %>% filter(learner == "Fast Learner")
     d_slow <- d %>% filter(learner == "Slow Learner")
 
-    # Calculate behavioral indices for each learner
-    # 1. Average response across both sessions
+    # two summaries per learner: the average response over both sessions
+    # and the change from the first to the last trial
     avg_fast <- mean(d_fast$response)
     avg_slow <- mean(d_slow$response)
 
-    # 2. First-to-last trial difference (learning magnitude)
     first_fast <- d_fast$response[1]
     last_fast <- d_fast$response[nrow(d_fast)]
     change_fast <- last_fast - first_fast
@@ -1147,25 +1103,24 @@ server <- function(input, output, session) {
     last_slow <- d_slow$response[nrow(d_slow)]
     change_slow <- last_slow - first_slow
 
-    # Get parameters
     alpha_fast <- unique(d$alpha[d$learner == "Fast Learner"])[1]
     alpha_slow <- unique(d$alpha[d$learner == "Slow Learner"])[1]
     memory_fast <- unique(d$memory[d$learner == "Fast Learner"])[1]
     memory_slow <- unique(d$memory[d$learner == "Slow Learner"])[1]
 
     tagList(
-      h5("Behavioral Marker:", style = "font-weight: bold; color: #1976D2;"),
+      h5("Behavioral Markers", style = "font-weight: bold; color: #1976D2;"),
       p(style = "font-size: 0.95em; margin: 5px 0; color: #0072B2;",
         strong("Fast"), sprintf(" (α=%.2f, m=%.1f)", alpha_fast, memory_fast)),
       p(style = "font-size: 0.85em; margin: 2px 0 2px 15px; color: #666;",
-        sprintf("Avg response: %.1f", avg_fast)),
+        sprintf("Average response: %.1f", avg_fast)),
       p(style = "font-size: 0.85em; margin: 2px 0 5px 15px; color: #666;",
         sprintf("First-to-last change: %.1f", change_fast)),
 
       p(style = "font-size: 0.95em; margin: 10px 0 5px 0; color: #D55E00;",
         strong("Slow"), sprintf(" (α=%.2f, m=%.1f)", alpha_slow, memory_slow)),
       p(style = "font-size: 0.85em; margin: 2px 0 2px 15px; color: #666;",
-        sprintf("Avg response: %.1f", avg_slow)),
+        sprintf("Average response: %.1f", avg_slow)),
       p(style = "font-size: 0.85em; margin: 2px 0 5px 15px; color: #666;",
         sprintf("First-to-last change: %.1f", change_slow))
     )
@@ -1175,19 +1130,18 @@ server <- function(input, output, session) {
     req(data_s2())
     d <- data_s2()
 
-    # Average across individuals (Fast + Slow) for each trial within each session
+    # average of the two learners on each trial of each session
     d_avg <- d %>%
       group_by(trial, session) %>%
       summarise(avg_response = mean(response), .groups = 'drop')
 
-    # Calculate overall average for each session
+    # session averages
     session_avg <- d_avg %>%
       group_by(session) %>%
       summarise(mean_all = mean(avg_response), .groups = 'drop')
 
     avg_diff <- abs(diff(session_avg$mean_all))
 
-    # Create session labels
     d_avg$session_label <- factor(
       paste("Session", d_avg$session),
       levels = c("Session 1", "Session 2")
@@ -1227,9 +1181,7 @@ server <- function(input, output, session) {
       )
   })
 
-  # ============================================================================
-  # SOURCE 3: MODEL MISSPECIFICATION
-  # ============================================================================
+  # ==== source 3: model misspecification ====
 
   data_s3 <- reactive({
     req(input$simulate_s3)
@@ -1239,19 +1191,16 @@ server <- function(input, output, session) {
     n_trials <- input$n_trials_s3
     reinforce_rate <- input$reinforce_rate_s3
 
-    # Generate shock sequence (same for both)
-    # Random shocks based on reinforcement rate
+    # one random shock sequence for both learners
     n_shocks <- round(n_trials * reinforce_rate)
     shocks <- sort(sample(1:n_trials, n_shocks))
 
-    # Simulate RW learner
     d_rw <- simulate_rw_session(alpha, n_trials, shocks, sigma = 2.5)
     d_rw$model <- "RW (Fixed α)"
     d_rw$learner <- sprintf("RW: α = %.2f (constant)", alpha)
     d_rw$icon <- ifelse(d_rw$shock, "●", "○")
-    d_rw$attention <- alpha  # Add constant attention for RW
+    d_rw$attention <- alpha  # constant for RW
 
-    # Simulate PH learner
     d_ph <- simulate_ph_session(alpha, kappa, n_trials, shocks, sigma = 2.5)
     d_ph$model <- "Pearce-Hall (Dynamic α)"
     d_ph$learner <- sprintf("PH: α₀ = %.2f, κ = %.1f (dynamic)", alpha, kappa)
@@ -1268,7 +1217,7 @@ server <- function(input, output, session) {
     req(data_s3())
     d <- data_s3()$combined
 
-    # Plot associative values (V) instead of responses to avoid ceiling effects
+    # associative values, not responses, to avoid ceiling effects
     ggplot(d, aes(x = trial, y = value, color = model)) +
       geom_line(linewidth = 1.8, alpha = 0.85) +
       geom_point(size = 2.5, alpha = 0.7) +
@@ -1281,7 +1230,7 @@ server <- function(input, output, session) {
       labs(
         title = sprintf("Same Initial α = %.2f, Same Reinforcement Rate (%.0f%%)",
                        input$alpha_s3, input$reinforce_rate_s3 * 100),
-        subtitle = "● = Shock trial   ○ = Safe trial  |  Showing associative value (V), not response",
+        subtitle = "● = shock trial   ○ = safe trial  |  Showing associative value (V), not response",
         x = "Trial",
         y = "Associative Value (V)\n0 = no learning, 1 = complete learning"
       ) +
@@ -1298,14 +1247,13 @@ server <- function(input, output, session) {
     req(data_s3())
     d_ph <- data_s3()$ph
 
-    # Create data frame for attention
     d_att <- data.frame(
       trial = d_ph$trial,
       attention = d_ph$attention,
       icon = d_ph$icon
     )
 
-    # Add constant RW line for comparison
+    # the constant RW learning rate, for comparison
     d_att$rw_alpha <- input$alpha_s3
 
     ggplot(d_att, aes(x = trial)) +
