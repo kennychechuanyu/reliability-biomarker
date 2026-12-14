@@ -154,6 +154,9 @@ N_BOOT <- 2000
 
 ## Panel a: acquisition summary-trajectory scatter
 
+# a true minus sign in the printed correlations
+minus_sign <- function(x) gsub("-", "\u2212", x, fixed = TRUE)
+
 d <- readRDS("../data/yu2024_npj/Data/data_exclude.rds")
 acq <- d[d$phase == "acquisition" & d$stim == d$CSp, ]
 acq <- acq[order(acq$participant, acq$trials), ]
@@ -199,12 +202,12 @@ p_a <- ggplot(pair_acq, aes(x = summ_dist, y = traj_cor)) +
   geom_smooth(method = "lm", se = FALSE, color = "black",
               linetype = "dashed", linewidth = 0.5) +
   annotate("text", x = 8.5, y = -0.75,
-           label = sprintf("r = %.2f\n[%.2f, %.2f]", r_acq, ci_acq[1], ci_acq[2]),
+           label = minus_sign(sprintf("r = %.2f\n[%.2f, %.2f]", r_acq, ci_acq[1], ci_acq[2])),
            size = 3.5, fontface = "bold") +
   scale_x_continuous(limits = c(0, 11)) +
-  scale_y_continuous(limits = c(-1, 1)) +
-  labs(x = "Pairwise summary distance\n(z-scored Euclidean)",
-       y = "Pairwise trial-by-trial\ncorrelation",
+  scale_y_continuous(limits = c(-1, 1), labels = function(x) minus_sign(sprintf("%.1f", x))) +
+  labs(x = "Pairwise distance between summaries\n(z-scored Euclidean)",
+       y = "Pairwise trajectory\ncorrelation",
        title = sprintf("Fear conditioning (N = %d)", N_acq)) +
   theme_bw(base_size = 11) +
   theme(panel.grid.minor = element_blank(),
@@ -234,11 +237,11 @@ p_b <- ggplot(pair_igt, aes(x = summ_dist, y = traj_cor)) +
   geom_smooth(method = "lm", se = FALSE, color = "black",
               linetype = "dashed", linewidth = 0.5) +
   annotate("text", x = max(pair_igt$summ_dist, na.rm = TRUE) * 0.85, y = -0.75,
-           label = sprintf("r = %.2f\n[%.2f, %.2f]", r_igt, ci_igt[1], ci_igt[2]),
+           label = minus_sign(sprintf("r = %.2f\n[%.2f, %.2f]", r_igt, ci_igt[1], ci_igt[2])),
            size = 3.5, fontface = "bold") +
-  scale_y_continuous(limits = c(-1, 1)) +
-  labs(x = "Pairwise summary distance\n(z-scored Euclidean)",
-       y = "Pairwise trial-by-trial\ncorrelation",
+  scale_y_continuous(limits = c(-1, 1), labels = function(x) minus_sign(sprintf("%.1f", x))) +
+  labs(x = "Pairwise distance between summaries\n(z-scored Euclidean)",
+       y = "Pairwise trajectory\ncorrelation",
        title = sprintf("Iowa Gambling Task (N = %d)", N_igt)) +
   theme_bw(base_size = 11) +
   theme(panel.grid.minor = element_blank(),

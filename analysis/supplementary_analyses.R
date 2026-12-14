@@ -273,22 +273,30 @@ if (!file.exists(drift_cache)) {
   cat("\nSaved drift_robustness_results.RData\n")
 }
 
-suppressPackageStartupMessages(library(ggplot2))
-.rd <- file.path(dirname(getwd()), "results"); .fd <- file.path(dirname(getwd()), "figures")
-.e <- new.env(); load(file.path(.rd, "drift_robustness_results.RData"), envir=.e)
-sd_df <- get("summary_df", .e)
-.lab <- c(alpha="Recovered learning rate", slope="Slope", delta_first_last="First-last difference", last_trial="Last trial")
-sd_df$lab <- factor(.lab[sd_df$metric], levels=.lab)
-.cd <- c("Recovered learning rate"="#1B7837","Slope"="#B2182B","First-last difference"="#EF8A62","Last trial"="#E69F00")
-p_drift <- ggplot(sd_df, aes(sigma_drift, mean_icc, colour=lab, fill=lab)) +
-  geom_hline(yintercept=0.75, linetype="dotted", colour="grey60") +
-  geom_ribbon(aes(ymin=ci_lo, ymax=ci_hi), alpha=0.15, colour=NA) +
-  geom_line(linewidth=1) + geom_point(size=1.8) +
-  scale_colour_manual(values=.cd, name=NULL) + scale_fill_manual(values=.cd, guide="none") +
-  scale_y_continuous(limits=c(-0.05,1)) +
-  labs(x=expression("Between-session drift ("*sigma[drift]*")"), y="Test-retest reliability (ICC)") +
-  theme_bw(base_size=11) + theme(panel.grid.minor=element_blank(), legend.position="bottom")
-ggsave(file.path(.fd, "suppfig1_drift_robustness.pdf"), p_drift, width=7, height=5, device=cairo_pdf)
+drift_file <- new.env()
+load(file.path(res_dir, "drift_robustness_results.RData"), envir = drift_file)
+drift_summary <- drift_file$summary_df
+series_names <- c(alpha = "Model-based", slope = "Slope",
+                  delta_first_last = "First-to-last change", last_trial = "Final response")
+drift_summary$series <- factor(series_names[drift_summary$metric], levels = series_names)
+series_colours <- c("Model-based" = "#1B7837", "Slope" = "#B2182B",
+                    "First-to-last change" = "#EF8A62", "Final response" = "#E69F00")
+
+# the y limits hold every interval, because ggplot drops a band that crosses them
+drift_plot <- ggplot(drift_summary, aes(sigma_drift, mean_icc, colour = series, fill = series)) +
+  geom_hline(yintercept = 0.75, linetype = "dotted", colour = "grey60") +
+  geom_ribbon(aes(ymin = ci_lo, ymax = ci_hi), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 1.8) +
+  scale_colour_manual(values = series_colours, name = NULL) +
+  scale_fill_manual(values = series_colours, guide = "none") +
+  scale_y_continuous(limits = c(-0.15, 1)) +
+  labs(x = expression("Between-session drift (" * sigma[drift] * ")"),
+       y = "Test-retest reliability (ICC)") +
+  theme_bw(base_size = 11) +
+  theme(panel.grid.minor = element_blank(), legend.position = "bottom")
+ggsave(file.path(fig_dir, "suppfig1_drift_robustness.pdf"), drift_plot,
+       width = 7, height = 5, device = cairo_pdf)
 cat("Saved suppfig1_drift_robustness.pdf\n")
 
 
@@ -504,22 +512,22 @@ agg <- agg[order(agg$r2_mle), ]
 agg$cell_label <- factor(agg$cell_label, levels = agg$cell_label)
 
 agg_long <- rbind(
-  data.frame(cell_label = agg$cell_label, method = "Naive MLE",
+  data.frame(cell_label = agg$cell_label, method = "Individual MLE",
              r2 = agg$r2_mle, stringsAsFactors = FALSE),
   data.frame(cell_label = agg$cell_label, method = "Empirical Bayes",
              r2 = agg$r2_eb, stringsAsFactors = FALSE)
 )
-agg_long$method <- factor(agg_long$method, levels = c("Naive MLE", "Empirical Bayes"))
+agg_long$method <- factor(agg_long$method, levels = c("Individual MLE", "Empirical Bayes"))
 
 p_a <- ggplot(agg_long, aes(x = cell_label, y = r2, fill = method)) +
   geom_col(position = position_dodge(0.8), width = 0.7) +
   geom_hline(yintercept = 0.9, linetype = "dashed", colour = "grey30") +
-  scale_fill_manual(values = c("Naive MLE" = "#D55E00", "Empirical Bayes" = "#0072B2")) +
+  scale_fill_manual(values = c("Individual MLE" = "#D55E00", "Empirical Bayes" = "#0072B2")) +
   scale_y_continuous(limits = c(0, 1.05), breaks = seq(0, 1, 0.2)) +
   labs(
     title = "Recovery across design cells",
     y = expression(paste("Recovery  ", R^2)),
-    x = "Design cell (trials / reinforcement rate)",
+    x = "CS+ trials / reinforcement rate",
     fill = NULL
   ) +
   theme_minimal(base_size = 13) +
@@ -535,11 +543,12 @@ p_b <- ggplot(agg, aes(x = cell_label, y = delta_r2,
   geom_col(width = 0.6, show.legend = FALSE) +
   geom_hline(yintercept = 0, colour = "grey30") +
   scale_fill_manual(values = c("pos" = "#0072B2", "neg" = "#D55E00")) +
-  scale_y_continuous(limits = c(-0.06, 0.16), breaks = seq(-0.05, 0.15, 0.05)) +
+  scale_y_continuous(limits = c(-0.06, 0.16), breaks = seq(-0.05, 0.15, 0.05),
+                     labels = function(x) sub("-", "\u2212", sprintf("%.2f", x))) +
   labs(
-    title = "Partial-pooling gain is small everywhere",
-    y = expression(paste(Delta, R^2, "  (EBayes ", - "", " MLE)")),
-    x = "Design cell (trials / reinforcement rate)"
+    title = "Change with partial pooling",
+    y = expression(paste(Delta, R^2, "  (EBayes \u2212 MLE)")),
+    x = "CS+ trials / reinforcement rate"
   ) +
   theme_minimal(base_size = 13) +
   theme(
@@ -549,12 +558,11 @@ p_b <- ggplot(agg, aes(x = cell_label, y = delta_r2,
   )
 
 fig <- p_a / p_b +
-  plot_annotation(tag_levels = "a",
-                  tag_prefix = "", tag_suffix = "",
-                  theme = theme(plot.tag = element_text(face = "bold", size = 14)))
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = "bold", size = 13.6))   # 9 pt when printed at 66%
 
 ggsave(file.path(fig_dir, "suppfig2_hbayes_vs_mle.pdf"), fig,
-       width = 9, height = 10, dpi = 300)
+       width = 9, height = 10, device = cairo_pdf)
 ggsave(file.path(fig_dir, "suppfig2_hbayes_vs_mle.png"), fig,
        width = 9, height = 10, dpi = 300)
 

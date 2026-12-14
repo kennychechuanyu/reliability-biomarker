@@ -290,20 +290,24 @@ recov_df <- summary_df |>
     label = factor(label, levels = levels(traj_df$label))
   )
 
-theme_fig <- function(base_size = 10) {
+# The figure is drawn at its printed size (two columns, 506 pt wide), so text sizes are in points.
+theme_fig <- function(base_size = 7) {
   theme_classic(base_size = base_size) +
     theme(
       plot.title        = element_text(face = "plain", size = base_size),
-      plot.tag          = element_text(face = "bold", size = base_size + 3),
+      plot.tag          = element_text(face = "bold", size = 9),
       plot.tag.position = c(0.02, 0.98),
-      axis.text         = element_text(color = "black"),
-      axis.line         = element_line(linewidth = 0.4),
-      axis.ticks        = element_line(linewidth = 0.4),
+      axis.text         = element_text(color = "black", size = 6),
+      axis.title        = element_text(size = 6.5),
+      axis.line         = element_line(linewidth = 0.25),
+      axis.ticks        = element_line(linewidth = 0.25),
+      legend.text       = element_text(size = 6),
       legend.position   = "bottom",
       legend.title      = element_blank(),
       legend.key.height = unit(0.4, "lines"),
       legend.margin     = margin(0, 0, 0, 0),
       panel.grid        = element_blank(),
+      plot.margin       = margin(2, 3, 2, 2),
       strip.background  = element_blank(),
       strip.text        = element_text(size = base_size)
     )
@@ -314,11 +318,11 @@ reinforced_points <- traj_cs_plus[traj_cs_plus$reinforced, ]
 
 pA <- ggplot(traj_cs_plus, aes(x = cs_plus_trial, y = response,
                                color = label, group = label)) +
-  geom_line(linewidth = 0.9) +
-  geom_point(size = 1.6) +
+  geom_line(linewidth = 0.5) +
+  geom_point(size = 0.9) +
   geom_point(data = reinforced_points,
              aes(x = cs_plus_trial, y = response, fill = label),
-             shape = 21, color = "black", size = 2.4, stroke = 0.4,
+             shape = 21, color = "black", size = 1.3, stroke = 0.25,
              show.legend = FALSE) +
   scale_color_manual(values = PALETTE) +
   scale_fill_manual(values = PALETTE) +
@@ -326,16 +330,17 @@ pA <- ggplot(traj_cs_plus, aes(x = cs_plus_trial, y = response,
   scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, 25)) +
   labs(x = "CS+ trial", y = "Response (0-100)", tag = "a") +
   theme_fig() +
-  theme(legend.position = c(0.02, 0.98),
-        legend.justification = c(0, 1),
-        legend.background = element_rect(fill = alpha("white", 0.8),
-                                         color = NA))
+  guides(color = guide_legend(nrow = 2)) +
+  theme(legend.position = "top", legend.justification = "left",
+        legend.key.width = unit(10, "pt"), legend.key.spacing.x = unit(6, "pt"),
+        legend.box.margin = margin(b = -6))
 
 # panel B: behavioral summaries
 pB <- ggplot(metrics_long, aes(x = metric, y = value, fill = label)) +
   geom_col(position = position_dodge(width = 0.8), width = 0.72,
-           color = "black", linewidth = 0.25) +
+           color = "black", linewidth = 0.15) +
   scale_fill_manual(values = PALETTE) +
+  scale_x_discrete(labels = function(x) sub("First-to-last change", "First-to-last\nchange", x)) +
   labs(x = NULL, y = "Summary value", tag = "b") +
   theme_fig() +
   theme(legend.position = "none")
@@ -348,27 +353,29 @@ recov_plot_df <- recovery_df |>
   )
 
 pC <- ggplot(recov_plot_df, aes(x = label, y = recovered_alpha)) +
-  geom_jitter(aes(color = label), width = 0.15, size = 1.2, alpha = 0.5,
+  geom_jitter(aes(color = label), width = 0.15, size = 0.65, alpha = 0.5,
               show.legend = FALSE) +
   geom_segment(data = recov_df,
                aes(x = as.numeric(label) - 0.3,
                    xend = as.numeric(label) + 0.3,
                    y = true_alpha, yend = true_alpha),
-               linetype = "dashed", color = "black", linewidth = 0.6) +
+               linetype = "dashed", color = "black", linewidth = 0.35) +
   stat_summary(aes(color = label), fun = median, geom = "point",
-               shape = 18, size = 3.5, show.legend = FALSE) +
+               shape = 18, size = 1.9, show.legend = FALSE) +
   scale_color_manual(values = PALETTE) +
   scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.2)) +
   labs(x = NULL, y = "Recovered learning rate",
        tag = "c") +
   theme_fig() +
-  theme(legend.position = "none",
-        axis.text.x = element_text(angle = 25, hjust = 1))
+  scale_x_discrete(labels = function(x) sub("  \\(", "\n(", x)) +
+  theme(legend.position = "none")
 
-fig <- pA + pB + pC + plot_layout(widths = c(1.15, 1.25, 1.0))
+fig <- free(pA, type = "label", side = "b") + pB + pC +
+  plot_layout(widths = c(1.0, 1.1, 1.25)) +
+  plot_annotation(theme = theme(plot.margin = margin(0, 0, 0, 0)))
 
 out_path <- file.path(fig_dir, "fig2_nonInvertibility.pdf")
 
-ggsave(out_path, fig, width = 13, height = 4.2, device = cairo_pdf)
+ggsave(out_path, fig, width = 506 / 72, height = 163 / 72, device = cairo_pdf)
 
 cat("\nSaved figure to:\n  ", out_path, "\n", sep = "")

@@ -1,5 +1,5 @@
 # Design recovery: alpha identifiability across a trials x reinforcement grid,
-# plus Fig 7 comparing model recovery (panel a) to summary tracking (panel b).
+# plus Fig 7 comparing parameter recovery (panel a) to summary tracking (panel b).
 
 if (!require("pacman")) install.packages("pacman")
 pacman::p_load(
@@ -551,7 +551,7 @@ if (!file.exists(cache)) {
 }
 
 
-# Fig 7: model recovery (panel a) and summary tracking (panel b).
+# Fig 7: parameter recovery (panel a) and summary tracking (panel b).
 
 suppressPackageStartupMessages({
   library(ggplot2)
@@ -657,7 +657,7 @@ heat <- function(d, title) {
     coord_fixed()
 }
 
-p_a <- heat(panel_a, "Model recovery") + labs(tag = "a")
+p_a <- heat(panel_a, "Parameter recovery") + labs(tag = "a")
 p_b <- heat(panel_b, "Summary tracking") + labs(tag = "b")
 fig <- p_a + p_b + plot_layout(guides = "collect") &
   theme(plot.tag = element_text(face = "bold", size = 14))

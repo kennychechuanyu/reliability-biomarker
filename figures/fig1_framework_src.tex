@@ -1,51 +1,71 @@
-\documentclass[border=6pt]{standalone}
+\documentclass[border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
 \usepackage{amsmath}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathreplacing}
+\usetikzlibrary{arrows.meta, positioning, decorations.pathreplacing}
+
+% Drawn at its printed size (0.85 of the two-column width, 429.85 pt by 136.48 pt),
+% so text sizes are in points: 9 pt in the boxes, 8 pt for labels, 7 pt for descriptions.
+\newcommand{\boxsize}{\fontsize{9}{10.8}\selectfont}
+\newcommand{\mainsize}{\fontsize{8}{9.6}\selectfont}
+\newcommand{\notesize}{\fontsize{7}{8.4}\selectfont}
 
 \begin{document}
 \begin{tikzpicture}[
-  font=\sffamily,
-  box/.style={draw=teal!60!black, fill=teal!8, rounded corners=2.5pt,
-              line width=0.7pt, align=center, inner xsep=8pt, inner ysep=6pt, font=\large},
-  truth/.style={box, fill=gray!12, draw=black!55},
-  lbl/.style={text=black!60, font=\small, align=center},
-  elbl/.style={text=black!62, font=\small, fill=white, inner sep=1.5pt, align=center},
-  slbl/.style={text=black!55, font=\footnotesize, align=center},
-  ar/.style={-{Stealth[length=2.6mm,width=2mm]}, line width=0.9pt, teal!55!black},
+  x=1pt, y=1pt,
+  box/.style={draw=teal!60!black, fill=teal!8, rounded corners=2pt, line width=0.6pt,
+              align=center, inner sep=2pt, font=\boxsize},
+  truth/.style={box, draw=black!55, fill=gray!12},
+  heading/.style={text=black!85, font=\mainsize, align=center, inner sep=1pt},
+  note/.style={text=black!70, font=\notesize, align=center, inner sep=1pt},
+  onarrow/.style={note, fill=white},
+  arrow/.style={-{Stealth[length=4pt, width=3.2pt]}, line width=0.7pt, teal!55!black},
 ]
-% ---- generative model (the known truth) ----
-\node[truth] (gen) at (0,0) {$M,\ \alpha$};
-\node[slbl, below=3pt of gen] {generative model\\\& true learning rate $\alpha$};
+\useasboundingbox (0, 0) rectangle (429.85, 136.48);
 
-% ---- one session, repeatable (stack = repeated sessions) ----
-\node[truth, minimum width=11mm, minimum height=9mm, fill=gray!6, draw=black!32] at (4.18,0.18) {};
-\node[truth, minimum width=11mm, minimum height=9mm, fill=gray!9, draw=black!42] at (4.04,0.09) {};
-\node[truth, minimum width=11mm, minimum height=9mm] (data) at (3.9,0) {$X$};
-\node[slbl, below=4.5pt of data] {one session's responses\\\emph{(repeated for test--retest}\\\emph{reliability)}};
-\draw[ar] (gen.east) -- node[elbl]{simulate} (data.west);
+% the generative model, whose learning rate is known
+\node[truth, minimum width=44, minimum height=24] (gen) at (40, 74) {$M,\ \alpha$};
+\node[note, below=3 of gen] {generative model\\\& true learning rate $\alpha$};
 
-% ---- two routes, each a stack: one measure per repeated session ----
-\node[box, minimum width=12mm, minimum height=9mm, fill=teal!4, draw=teal!40!black] (summ2) at (8.66,1.74) {};
-\node[box, minimum width=12mm, minimum height=9mm, fill=teal!6, draw=teal!50!black] at (8.58,1.67) {};
-\node[box, minimum width=12mm, minimum height=9mm] (summ) at (8.5,1.6) {$s(X)$};
-\node[lbl, above=3pt of summ2] {behavioral summary};
+% one session of responses; the stack stands for repeated sessions
+\node[truth, minimum width=30, minimum height=24, draw=black!30, fill=gray!6] at (132, 78) {};
+\node[truth, minimum width=30, minimum height=24, draw=black!42, fill=gray!9] at (130, 76) {};
+\node[truth, minimum width=30, minimum height=24] (data) at (128, 74) {$X$};
+\node[note, below=3 of data] {one session's responses\\\emph{(repeated for test--retest}\\\emph{reliability)}};
+\draw[arrow] (gen.east) -- node[onarrow] {simulate} (data.west);
 
-\node[box, minimum width=12mm, minimum height=9mm, fill=teal!4, draw=teal!40!black] (est2) at (8.66,-1.46) {};
-\node[box, minimum width=12mm, minimum height=9mm, fill=teal!6, draw=teal!50!black] at (8.58,-1.53) {};
-\node[box, minimum width=12mm, minimum height=9mm] (est) at (8.5,-1.6) {$\hat{\alpha}(X)$};
-\node[lbl, below=3pt of est] {model-based estimate};
+% two routes to a measure, each stacked: one measure per session
+\foreach \y in {106, 34} {
+  \node[box, minimum width=42, minimum height=22, draw=teal!40!black, fill=teal!4] at (246, \y + 4) {};
+  \node[box, minimum width=42, minimum height=22, draw=teal!50!black, fill=teal!6] at (244, \y + 2) {};
+}
+\node[box, minimum width=42, minimum height=22] (summ) at (242, 106) {$s(X)$};
+\node[box, minimum width=42, minimum height=22] (est) at (242, 34) {$\hat{\alpha}(X)$};
+\node[heading, anchor=south] at (244, 121) {behavioral summary};
+\node[heading, anchor=north] at (244, 19) {model-based estimate};
+\draw[arrow] (data.east) to[out=25, in=180] node[onarrow, pos=0.5] {summarize} (summ.west);
+\draw[arrow] (data.east) to[out=-25, in=180] node[onarrow, pos=0.5] {fit $M$} (est.west);
 
-\draw[ar] (data.east) to[out=42,in=180] node[pos=0.58,elbl]{summarize} (summ.west);
-\draw[ar] (data.east) to[out=-42,in=180] node[pos=0.58,elbl]{fit $M$} (est.west);
-
-% ---- evaluation at two scopes ----
+% each measure is evaluated at two scopes; the small plots show what each compares
+% (one point per simulated participant)
 \draw[decorate, decoration={brace, amplitude=5pt}, line width=0.6pt, black!45]
-   (9.55,2.18) -- (9.55,-2.05);
-\node[anchor=west, align=left, text=black!72, inner xsep=10pt] at (9.95,0.02) {%
-  \small\textbf{within one session} \emph{(recovery)}\\[1.5pt]
-  {\footnotesize\color{black!55} does the measure track the true $\alpha$?}\\[9pt]
-  \small\textbf{across repeated sessions} \emph{(reliability)}\\[1.5pt]
-  {\footnotesize\color{black!55} same estimated $\alpha$ in repeated sessions? $\hat\alpha(X^{(1)})\!=\!\hat\alpha(X^{(2)})$}};
+  (292, 131) -- (292, 6);
+\foreach \y/\xlab/\ylab in {84/true $\alpha$/measure, 20/session 1/session 2} {
+  \draw[line width=0.4pt, black!60] (312, \y + 26) -- (312, \y) -- (338, \y);
+  \foreach \u/\v in {3/5, 7/6, 10/11, 14/12, 17/17, 21/19, 24/23}
+    \fill[teal!55!black] (312 + \u, \y + \v) circle (0.9);
+  \node[note, anchor=north, inner sep=0.5pt] at (325, \y - 0.5) {\xlab};
+  \node[note, anchor=south, rotate=90, inner sep=0.5pt] at (309.5, \y + 13) {\ylab};
+}
+\node[anchor=west, align=left, inner sep=0pt, font=\mainsize, text=black!85] at (346, 101) {%
+  \textbf{within one session}\\\emph{(recovery)}\\[1pt]
+  {\notesize\color{black!70} does the measure track}\\
+  {\notesize\color{black!70} the true $\alpha$?}};
+\node[anchor=west, align=left, inner sep=0pt, font=\mainsize, text=black!85] at (346, 37) {%
+  \textbf{across repeated}\\\textbf{sessions} \emph{(reliability)}\\[1pt]
+  {\notesize\color{black!70} how closely do its scores}\\
+  {\notesize\color{black!70} agree across sessions?}};
 \end{tikzpicture}
 \end{document}

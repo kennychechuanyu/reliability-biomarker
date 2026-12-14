@@ -290,90 +290,153 @@ cat("Done:", format(Sys.time()), "\n")
 }
 
 
-# panels a,b are noiseless model curves; panel c is the reliability gradient
+# panels a,b are noiseless model curves; panel c is the reliability gradient.
+# The figure is drawn at its printed size (one column, 246 pt wide), so text sizes are in points.
 
 suppressPackageStartupMessages({library(ggplot2); library(patchwork)})
 
-.sig <- function(g, w0, w1) A + (K - A) / (1 + exp(-(w0 + w1 * g)))
-.expected <- function(cs, us, alpha, w0, w1, vp0 = 0, vm0 = 0, gamma = 0) {
-  vp <- vp0; vm <- vm0; th <- numeric(length(cs))
-  for (t in seq_along(cs)) {
-    g <- if (cs[t] == 1) vp else vm
-    th[t] <- .sig(g, w0, w1)
-    if (cs[t] == 1) vp <- vp + alpha * (us[t] - vp) else vm <- vm + alpha * (-1 - vm)
-    if (gamma > 0) { a <- (1-gamma)*vp + gamma*vm; b <- (1-gamma)*vm + gamma*vp; vp <- a; vm <- b }
-  }
-  list(theta = th, vp = vp, vm = vm)
-}
-.cue <- function(cs, us, alpha, w0, w1, gamma) {
-  vp <- 0; vm <- 0; thp <- rep(NA, length(cs)); thm <- rep(NA, length(cs))
-  for (t in seq_along(cs)) {
-    if (cs[t]==1){ thp[t] <- .sig(vp,w0,w1); vp <- vp + alpha*(us[t]-vp) } else { thm[t] <- .sig(vm,w0,w1); vm <- vm + alpha*(-1-vm) }
-    if (gamma>0){ a<-(1-gamma)*vp+gamma*vm; b<-(1-gamma)*vm+gamma*vp; vp<-a; vm<-b }
-  }
-  list(p = thp, m = thm)
+# one colour code in all panels: blue = the model includes the process, red = it leaves the
+# process out, grey = no model of the process (session 1, behavioral summaries)
+blue <- "#0072B2"; red <- "#D55E00"; grey <- "grey40"
+label_size <- 6 / .pt      # 6 pt (geom_text sizes are in mm)
+
+panel_text <- function(x, y, label, colour, hjust = 0.5) {
+  annotate("text", x = x, y = y, label = label, colour = colour, hjust = hjust, size = label_size)
 }
 
-.al <- 0.4; .w0 <- -1; .w1 <- 4
-.csp <- rep(1,10); .usp <- rep(1,10)
-.s1 <- .expected(.csp,.usp,.al,.w0,.w1)
-.s2r <- .expected(.csp,.usp,.al,.w0,.w1, vp0=.s1$vp)
-.s2f <- .expected(.csp,.usp,.al,.w0,.w1, vp0=0)
-da <- rbind(
-  data.frame(x=1:10,  resp=.s1$theta,  grp="Session 1"),
-  data.frame(x=12:21, resp=.s2r$theta, grp="Session 2: learning retained"),
-  data.frame(x=12:21, resp=.s2f$theta, grp="Session 2: fresh start"))
-da$grp <- factor(da$grp, levels=c("Session 1","Session 2: learning retained","Session 2: fresh start"))
-p_a <- ggplot(da, aes(x, resp, colour=grp)) +
-  annotate("segment", x=11, xend=11, y=12, yend=100, linetype="dashed", colour="grey70", linewidth=0.4) +
-  geom_line(linewidth=0.9) + geom_point(size=1.6) +
-  annotate("text", x=11, y=6, label="same learning rate", size=2.7, colour="grey45") +
-  scale_colour_manual(values=c("Session 1"="grey40","Session 2: learning retained"="#0072B2","Session 2: fresh start"="#E69F00"), name=NULL) +
-  scale_x_continuous(breaks=c(1,5,10,12,16,21), labels=c("1","5","10","1","5","10")) +
-  scale_y_continuous(limits=c(0,100)) +
-  labs(x="CS+ trial (session 1 | session 2)", y="Expected response", title="Memory carry-over") +
-  theme_bw(base_size=11) + theme(panel.grid.minor=element_blank(), legend.position="top",
-    legend.text=element_text(size=7.6), legend.key.height=unit(0.25,"cm"), legend.box.margin=margin(b=-6),
-    plot.title=element_text(size=11,face="bold",hjust=0.5))
+theme_fig6 <- theme_bw(base_size = 7) +
+  theme(
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(linewidth = 0.2, colour = "grey92"),
+    panel.border = element_rect(linewidth = 0.35, colour = "grey30", fill = NA),
+    axis.ticks = element_line(linewidth = 0.25, colour = "grey30"),
+    axis.ticks.length = unit(1.5, "pt"),
+    axis.text = element_text(size = 6, colour = "grey15"),
+    axis.title = element_text(size = 6.5),
+    axis.title.x = element_text(margin = margin(t = 2)),
+    axis.title.y = element_text(margin = margin(r = 2)),
+    plot.title = element_text(size = 7, face = "bold", hjust = 0.5, margin = margin(b = 2.5)),
+    plot.margin = margin(1, 3, 1, 1),
+    legend.position = "none"
+  )
 
-.ng <- 16; .csb <- rep(c(1,0), length.out=.ng); .usb <- ifelse(.csb==1,1,0)
-.c0 <- .cue(.csb,.usb,.al,.w0,.w1,0); .c1 <- .cue(.csb,.usb,.al,.w0,.w1,0.15)
-db <- rbind(
-  data.frame(x=1:.ng, resp=.c0$p, cond="No generalization", cue="CS+"),
-  data.frame(x=1:.ng, resp=.c0$m, cond="No generalization", cue="CS-"),
-  data.frame(x=1:.ng, resp=.c1$p, cond="With generalization", cue="CS+"),
-  data.frame(x=1:.ng, resp=.c1$m, cond="With generalization", cue="CS-"))
-db <- db[!is.na(db$resp),]
-p_b <- ggplot(db, aes(x, resp, colour=cond, linetype=cue)) + geom_line(linewidth=0.9) +
-  scale_colour_manual(values=c("No generalization"="#0072B2","With generalization"="#E69F00"), name=NULL) +
-  scale_linetype_manual(values=c("CS+"="solid","CS-"="22"), name=NULL) +
-  scale_y_continuous(limits=c(0,100)) +
-  labs(x="Trial", y="Expected response", title="Generalization between cues") +
-  theme_bw(base_size=11) + theme(panel.grid.minor=element_blank(), legend.position="top",
-    legend.text=element_text(size=7.6), legend.key.height=unit(0.25,"cm"), legend.box.margin=margin(b=-6),
-    plot.title=element_text(size=11,face="bold",hjust=0.5))
+# expected responses of one participant (learning rate 0.4) to a sequence of cues
+# (1 = CS+, always reinforced; 0 = CS-): a session simulated without response noise
+expected_session <- function(cs, ...) {
+  design <- data.frame(cs_plus = cs, cs_minus = 1 - cs, us_plus = cs)
+  simulate_session(design, alpha = 0.4, w0 = -1, w1 = 4, A = A, K = K, sigma_y = 0, ...)
+}
 
+# panel a: ten CS+ trials per session. With learning retained, session 2 starts from the final
+# strength of session 1; a fresh start repeats session 1. Session 2 is plotted from x = 13,
+# which leaves a gap between the sessions.
+session_1 <- expected_session(rep(1, 10))
+session_2 <- expected_session(rep(1, 10), v_plus_init = session_1$v_plus_final)
+curves_a <- rbind(
+  data.frame(x = 1:10,  resp = session_1$responses, grp = "session 1"),
+  data.frame(x = 13:22, resp = session_2$responses, grp = "retained"),
+  data.frame(x = 13:22, resp = session_1$responses, grp = "fresh start")
+)
+curves_a$grp <- factor(curves_a$grp, levels = c("session 1", "retained", "fresh start"))
+
+p_a <- ggplot(curves_a, aes(x, resp, colour = grp)) +
+  annotate("segment", x = 11.5, xend = 11.5, y = 15, yend = 100,
+           linetype = "dashed", colour = "grey65", linewidth = 0.25) +
+  geom_line(linewidth = 0.5) +
+  geom_point(size = 0.8) +
+  panel_text(11.5, 6, "same learning rate", "grey30") +
+  panel_text(22.4, 107, "learning retained", blue, hjust = 1) +
+  panel_text(15, 50, "fresh start", red, hjust = 0) +
+  scale_colour_manual(values = c("session 1" = grey, "retained" = blue, "fresh start" = red)) +
+  scale_x_continuous(breaks = c(1, 5, 10, 13, 17, 22), labels = c(1, 5, 10, 1, 5, 10)) +
+  scale_y_continuous(limits = c(0, 115), breaks = seq(0, 100, 25),
+                     expand = expansion(mult = c(0.03, 0))) +
+  labs(x = "CS+ trial (session 1 | session 2)", y = "Expected response",
+       title = "Memory carry-over") +
+  theme_fig6
+
+# panel b: alternating CS+ and CS- trials, without and with generalization between the cues
+cs <- rep(c(1, 0), length.out = 16)
+cue <- ifelse(cs == 1, "CS+", "CS−")
+curves_b <- rbind(
+  data.frame(x = 1:16, resp = expected_session(cs)$responses,
+             cue = cue, cond = "No generalization"),
+  data.frame(x = 1:16, resp = expected_session(cs, gamma = 0.15)$responses,
+             cue = cue, cond = "With generalization")
+)
+
+# the two models are labelled at their CS+ lines; the key for the cues sits above the panel
+p_b <- ggplot(curves_b, aes(x, resp, colour = cond, linetype = cue)) +
+  geom_line(linewidth = 0.5) +
+  panel_text(16, 107, "No generalization", red, hjust = 1) +
+  panel_text(16, 64.5, "With generalization", blue, hjust = 1) +
+  scale_colour_manual(values = c("No generalization" = red, "With generalization" = blue),
+                      guide = "none") +
+  scale_linetype_manual(values = c("CS+" = "solid", "CS−" = "22"), breaks = c("CS+", "CS−"),
+                        guide = guide_legend(override.aes = list(colour = "grey30"))) +
+  scale_x_continuous(breaks = c(1, 4, 8, 12, 16)) +
+  scale_y_continuous(limits = c(0, 115), breaks = seq(0, 100, 25),
+                     expand = expansion(mult = c(0.03, 0))) +
+  labs(x = "Trial", y = "Expected response", title = "Generalization between cues",
+       linetype = NULL) +
+  theme_fig6 +
+  theme(legend.position = "top", legend.text = element_text(size = 6, colour = "grey15"),
+        legend.key.width = unit(12, "pt"), legend.key.height = unit(6, "pt"),
+        legend.margin = margin(0, 0, 0, 0), legend.box.margin = margin(t = -2, b = -5))
+
+# panel c: reliability as between-session retention increases.
+# One series per line: the simulation it comes from, its metric and its label.
 co <- readRDS(file.path(res_dir, "carryover_results.rds"))
-pc_df <- rbind(
-  transform(subset(co$pure,     metric=="correct_trt"),        series="Carry-over-aware"),
-  transform(subset(co$with_gen, metric=="gen_aware_trt"),      series="Generalization-aware"),
-  transform(subset(co$pure,     metric=="naive_trt"),          series="Naive model (fresh start)"),
-  transform(subset(co$with_gen, metric=="naive_trt"),          series="Naive + generalization"),
-  transform(subset(co$pure,     metric=="behavioral_avg_trt"), series="Behavioral summaries"))
-pc_df$series <- factor(pc_df$series, levels=c("Carry-over-aware","Generalization-aware","Naive model (fresh start)","Naive + generalization","Behavioral summaries"))
-.cc <- c("Carry-over-aware"="#0072B2","Generalization-aware"="#009E73","Naive model (fresh start)"="#E69F00","Naive + generalization"="#E69F00","Behavioral summaries"="#D55E00")
-.lc <- c("Carry-over-aware"="solid","Generalization-aware"="solid","Naive model (fresh start)"="solid","Naive + generalization"="22","Behavioral summaries"="solid")
-p_c <- ggplot(pc_df, aes(decay_factor, mean_r, colour=series, linetype=series, fill=series)) +
-  geom_hline(yintercept=0, linetype="dotted", colour="grey70") +
-  geom_ribbon(aes(ymin=pmax(ci_lower,-0.05), ymax=ci_upper), alpha=0.15, colour=NA) +
-  geom_line(linewidth=1) + geom_point(size=1.6) +
-  scale_colour_manual(values=.cc, name=NULL) + scale_fill_manual(values=.cc, guide="none") +
-  scale_linetype_manual(values=.lc, name=NULL) + scale_y_continuous(limits=c(-0.05,1)) +
-  labs(x="Between-session memory retention", y="Test-retest reliability (ICC)", title="Only the matching repair restores reliability") +
-  theme_bw(base_size=11) + theme(panel.grid.minor=element_blank(), legend.position="top",
-    legend.text=element_text(size=7.6), legend.key.height=unit(0.25,"cm"), legend.box.margin=margin(b=-6),
-    plot.title=element_text(size=11,face="bold",hjust=0.5))
+series_rows <- function(results, metric_name, label) {
+  transform(results[results$metric == metric_name, ], series = label)
+}
+gradient <- rbind(
+  series_rows(co$pure,     "correct_trt",        "Carry-over-aware"),
+  series_rows(co$with_gen, "gen_aware_trt",      "Generalization-aware"),
+  series_rows(co$pure,     "naive_trt",          "Naive model (fresh start)"),
+  series_rows(co$with_gen, "naive_trt",          "Generalization omitted"),
+  series_rows(co$pure,     "behavioral_avg_trt", "Behavioral summaries")
+)
+series_names <- unique(gradient$series)
+gradient$series <- factor(gradient$series, levels = series_names)
 
-fig5 <- (p_a | p_b) / p_c + plot_annotation(tag_levels="a") & theme(plot.tag=element_text(face="bold",size=13))
-ggsave(file.path(fig_dir, "fig6_carryover_gradient.pdf"), fig5, width=9.5, height=8.2, device=cairo_pdf)
+series_colours <- setNames(c(blue, blue, red, red, grey), series_names)
+# each label sits at the right end of its line; the two top lines coincide,
+# so their labels are set just above and just below them
+series_labels <- data.frame(
+  series = factor(series_names, levels = series_names),
+  y = c(0.885, 0.985, 0.711, 0.378, 0.03)
+)
+grid_end <- 1.045   # the horizontal grid lines stop here, before the labels
+
+p_c <- ggplot(gradient, aes(decay_factor, mean_r, colour = series, fill = series)) +
+  annotate("segment", x = -Inf, xend = grid_end, y = seq(0, 1, 0.25), yend = seq(0, 1, 0.25),
+           colour = "grey92", linewidth = 0.2) +
+  annotate("segment", x = -Inf, xend = grid_end, y = 0, yend = 0,
+           linetype = "dotted", colour = "grey60", linewidth = 0.25) +
+  geom_ribbon(aes(ymin = ci_lower, ymax = ci_upper), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.5) +
+  geom_point(size = 0.8) +
+  geom_text(data = series_labels, aes(x = 1.065, y = y, label = series, colour = series),
+            inherit.aes = FALSE, hjust = 0, size = label_size) +
+  scale_colour_manual(values = series_colours) +
+  scale_fill_manual(values = series_colours) +
+  scale_x_continuous(breaks = seq(0, 1, 0.2), expand = expansion(add = c(0.045, 0.01))) +
+  scale_y_continuous(breaks = seq(0, 1, 0.25)) +
+  coord_cartesian(xlim = c(0, 1.6), ylim = c(-0.05, 1)) +   # room for the labels on the right
+  labs(x = "Between-session memory retention", y = "Test-retest reliability (ICC)",
+       title = "Accounting for omitted processes restores reliability") +
+  theme_fig6 +
+  # the x-axis title is centred under the data, not under the labels
+  theme(panel.grid.major.y = element_blank(),
+        axis.title.x = element_text(hjust = 0.33, margin = margin(t = 2)))
+
+# the key above panel b takes height from the top row, so panel c gets a larger share
+fig6 <- (p_a | p_b) / p_c +
+  plot_layout(heights = c(1, 1.48)) +
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = "bold", size = 9, hjust = 0, vjust = 1),
+        plot.tag.location = "plot", plot.tag.position = c(0, 1))
+ggsave(file.path(fig_dir, "fig6_carryover_gradient.pdf"), fig6,
+       width = 246 / 72, height = 210 / 72, device = cairo_pdf)
 cat("Saved fig6_carryover_gradient.pdf\n")

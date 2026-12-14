@@ -179,7 +179,7 @@ run_cross_model_recovery <- function(n_participants = 500,
                                      A_param = 0,
                                      K_param = 100) {
 
-  # Same drawing distributions as model_misspecification_simulation.R
+  # learning rates and response traits of the participants
   alpha_true <- runif(n_participants, min = 0.1, max = 0.9)
   w0 <- pmin(pmax(rnorm(n_participants, mean = -1, sd = 1.5), -5), 4)
   w1 <- runif(n_participants, min = 2, max = 8)
@@ -342,7 +342,7 @@ misspec1 <- results %>% filter(!is.na(ph_data_rw_fit))
 pair1_idx <- find_collapse_pair(misspec1, "alpha_true", "ph_data_rw_fit")
 ex1_lo <- misspec1[pair1_idx[1], ]
 ex1_hi <- misspec1[pair1_idx[2], ]
-cat(sprintf("  PH->RW collapse: ID %d (true=%.2f, recov=%.2f), ID %d (true=%.2f, recov=%.2f)\n",
+cat(sprintf("  PH data, RW fit: ID %d (true=%.2f, recov=%.2f), ID %d (true=%.2f, recov=%.2f)\n",
             ex1_lo$participant_id, ex1_lo$alpha_true, ex1_lo$ph_data_rw_fit,
             ex1_hi$participant_id, ex1_hi$alpha_true, ex1_hi$ph_data_rw_fit))
 
@@ -350,11 +350,12 @@ misspec2 <- results %>% filter(!is.na(rw_data_ph_fit))
 pair2_idx <- find_collapse_pair(misspec2, "alpha_true", "rw_data_ph_fit")
 ex2_lo <- misspec2[pair2_idx[1], ]
 ex2_hi <- misspec2[pair2_idx[2], ]
-cat(sprintf("  RW->PH collapse: ID %d (true=%.2f, recov=%.2f), ID %d (true=%.2f, recov=%.2f)\n",
+cat(sprintf("  RW data, PH fit: ID %d (true=%.2f, recov=%.2f), ID %d (true=%.2f, recov=%.2f)\n",
             ex2_lo$participant_id, ex2_lo$alpha_true, ex2_lo$rw_data_ph_fit,
             ex2_hi$participant_id, ex2_hi$alpha_true, ex2_hi$rw_data_ph_fit))
 
 col_lo <- "#E69F00"   # orange - lower true alpha
+col_lo_text <- "#B87A00"   # the orange is too light for small text
 col_hi <- "#009E73"   # green - higher true alpha
 
 level_gen <- c("PH-generated data", "RW-generated data")
@@ -397,7 +398,8 @@ seg_data <- data.frame(
            ex2_hi$rw_data_ph_fit, ex2_hi$rw_data_rw_fit)
 )
 
-# "True = 0.XX" labels in both off-diagonal panels
+# "True = 0.XX" labels in both off-diagonal panels, in the emptier part of each panel:
+# above the points when PH data are fitted with RW, below them when RW data are fitted with PH
 label_top <- data.frame(
   gen_model = factor("PH-generated data", levels = level_gen),
   fit_model = factor("RW recovery", levels = level_fit),
@@ -405,7 +407,7 @@ label_top <- data.frame(
   y = c(ex1_lo$ph_data_rw_fit, ex1_hi$ph_data_rw_fit),
   label = sprintf("True = %.2f", c(ex1_lo$alpha_true, ex1_hi$alpha_true)),
   nudge_x = c(-0.02, 0.02),
-  nudge_y = c(0.13, 0.13),
+  nudge_y = c(0.37, 0.37),
   col = c(col_lo, col_hi)
 )
 label_bot <- data.frame(
@@ -415,7 +417,7 @@ label_bot <- data.frame(
   y = c(ex2_lo$rw_data_ph_fit, ex2_hi$rw_data_ph_fit),
   label = sprintf("True = %.2f", c(ex2_lo$alpha_true, ex2_hi$alpha_true)),
   nudge_x = c(-0.02, 0.02),
-  nudge_y = c(0.13, 0.13),
+  nudge_y = c(-0.16, -0.16),
   col = c(col_lo, col_hi)
 )
 label_data <- bind_rows(label_top, label_bot)
@@ -429,49 +431,63 @@ bg_data$fit_model <- factor(bg_data$fit_model, levels = level_fit)
 r2_labels$gen_model <- factor(r2_labels$gen_model, levels = level_gen)
 r2_labels$fit_model <- factor(r2_labels$fit_model, levels = level_fit)
 
+# identity line only in the matched panels, where the fitted parameter is the generating one
+identity_panels <- data.frame(
+  gen_model = factor(c("PH-generated data", "RW-generated data"), levels = level_gen),
+  fit_model = factor(c("PH recovery", "RW recovery"), levels = level_fit),
+  slope = 1, intercept = 0
+)
+
 panel_a <- ggplot() +
-  geom_abline(slope = 1, intercept = 0, linetype = "dashed",
-              colour = "grey60", linewidth = 0.4) +
+  geom_abline(data = identity_panels, aes(slope = slope, intercept = intercept),
+              linetype = "dashed", colour = "grey60", linewidth = 0.25) +
   geom_point(data = bg_data, aes(x = alpha_true, y = alpha_recovered, colour = correct),
-             size = 0.6, alpha = 0.3, stroke = 0) +
+             size = 0.35, alpha = 0.3, stroke = 0) +
   geom_segment(data = seg_data,
                aes(x = x, y = y, xend = xend, yend = yend),
-               colour = "grey30", linewidth = 0.7, alpha = 0.6) +
+               colour = "grey30", linewidth = 0.4, alpha = 0.6) +
   geom_point(data = hl_points,
              aes(x = alpha_true, y = alpha_recovered),
              fill = hl_points$fill_col, colour = "black",
-             size = 3, shape = 21, stroke = 0.7) +
+             size = 1.7, shape = 21, stroke = 0.4) +
   geom_segment(data = label_data,
                aes(x = x, y = y,
                    xend = x + nudge_x, yend = y + nudge_y),
-               arrow = arrow(length = unit(0.12, "cm"), type = "closed"),
-               colour = label_data$col, linewidth = 0.6) +
-  geom_text(data = label_data,
-            aes(x = x + nudge_x, y = y + nudge_y + 0.04, label = label),
-            size = 2.6, fontface = "bold", colour = label_data$col) +
-  geom_label(data = r2_labels, aes(x = 0.15, y = 0.92, label = label),
-             size = 3.2, fontface = "bold",
+               arrow = arrow(length = unit(0.07, "cm"), type = "closed"),
+               colour = label_data$col, linewidth = 0.35) +
+  geom_label(data = label_data,
+             aes(x = x + nudge_x, y = y + nudge_y + sign(nudge_y) * 0.07, label = label),
+             size = 6 / .pt, fontface = "bold", fill = "white", alpha = 0.8, linewidth = 0,
+             colour = ifelse(label_data$col == col_lo, col_lo_text, label_data$col)) +
+  geom_label(data = r2_labels, aes(x = 0.03, y = 0.92, label = label), hjust = 0,
+             size = 6 / .pt, fontface = "bold",
              label.size = 0, fill = "white", alpha = 0.8) +
-  facet_grid(gen_model ~ fit_model) +
+  facet_grid(gen_model ~ fit_model,
+             labeller = as_labeller(c("PH-generated data" = "PH-generated data",
+                                      "RW-generated data" = "RW-generated data",
+                                      "PH recovery" = "Fitted with PH",
+                                      "RW recovery" = "Fitted with RW"))) +
   scale_colour_manual(values = c("TRUE" = "#0072B2", "FALSE" = "#D55E00"), guide = "none") +
   scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.25)) +
   scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.25)) +
   labs(x = "True learning rate",
-       y = "Recovered learning rate",
+       y = "Estimated learning rate",
        tag = "a") +
   coord_equal() +
-  theme_minimal(base_size = 11) +
+  # drawn at the printed size (one column, 246 pt wide), so text sizes are in points
+  theme_minimal(base_size = 7) +
   theme(
     plot.tag = element_text(face = "bold", size = 14),
-    strip.text = element_text(face = "bold", size = 10),
+    strip.text = element_text(face = "bold", size = 7),
     panel.grid.minor = element_blank(),
-    panel.spacing = unit(0.6, "lines"),
-    axis.title = element_text(size = 10),
-    plot.margin = margin(t = 5, r = 5, b = 5, l = 5)
+    panel.spacing = unit(0.5, "lines"),
+    axis.text = element_text(size = 6, colour = "grey15"),
+    axis.title = element_text(size = 6.5),
+    plot.margin = margin(t = 2, r = 2, b = 2, l = 2)
   )
 
 
 
 ggsave(file.path(fig_dir, "fig5_misspecification_crossonly.pdf"),
        panel_a + theme(plot.tag = element_blank()),
-       width = 6.5, height = 6.2, device = cairo_pdf)
+       width = 246 / 72, height = 234 / 72, device = cairo_pdf)
