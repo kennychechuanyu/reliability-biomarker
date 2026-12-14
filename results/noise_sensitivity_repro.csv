@@ -1,0 +1,15 @@
+population,measure,metric,original,new_mean,difference,criterion,pass
+primary,model,icc,0.9528114348988515,0.952479646617637,-3.3178828121449566e-4,|difference| <= 0.0023 (3 combined MC SE),TRUE
+primary,slope,icc,0.21981122797242478,0.22168367630335667,0.0018724483309318918,|difference| <= 0.0216 (3 combined MC SE),TRUE
+primary,first_to_last,icc,0.11972732426481407,0.11977074529562924,4.342103081517168e-5,|difference| <= 0.0260 (3 combined MC SE),TRUE
+primary,final_cs_plus,icc,0.13173212489222422,0.13229644034776536,5.643154555411423e-4,|difference| <= 0.0267 (3 combined MC SE),TRUE
+secondary,slope,icc,0.5260193059796056,0.5323778307229701,0.006358524743364513,"original inside [0.414, 0.648] (replication interval)",TRUE
+secondary,slope,abs_r,0.3215077950871389,0.272651326736687,-0.048856468350451876,"original inside [0.175, 0.361] (replication interval)",TRUE
+secondary,first_to_last,icc,0.62498784792264,0.6464628388372332,0.02147499091459326,"original inside [0.522, 0.755] (replication interval)",TRUE
+secondary,first_to_last,abs_r,0.03703008356491679,0.07428966461171936,0.03725958104680257,"original inside [0.016, 0.165] (replication interval)",TRUE
+secondary,final_cs_plus,icc,0.6707986807890112,0.6646811442260527,-0.006117536562958437,"original inside [0.531, 0.775] (replication interval)",TRUE
+secondary,final_cs_plus,abs_r,0.05121433669582736,0.07946544521071255,0.028251108514885194,"original inside [0.017, 0.208] (replication interval)",TRUE
+secondary,differential,icc,0.9722654424641277,0.9705676162551834,-0.0016978262089443197,"original inside [0.961, 0.977] (replication interval)",TRUE
+secondary,differential,abs_r,0.3583415587032178,0.3924937867568412,0.03415222805362339,"original inside [0.272, 0.500] (replication interval)",TRUE
+secondary,mean_response,icc,0.9841861643019465,0.9835812639153854,-6.049003865611358e-4,"original inside [0.976, 0.987] (replication interval)",TRUE
+secondary,mean_response,abs_r,0.11604703675703702,0.10658587595491957,-0.009461160802117452,"original inside [0.005, 0.246] (replication interval)",TRUE
